@@ -7,6 +7,24 @@ const D = {
 'المشهد السعودي':['The Saudi Scene','La Scène Saoudienne','La Escena Saudí','La Scena Saudita','Die Saudische Szene','Suudi Manzarası','沙特风景','サウジの情景','사우디의 풍경'],
 'رحلة بصرية داخل وطن يصنع مستقبله':['A visual journey through a nation building its future','Un voyage visuel au cœur d’une nation qui construit son avenir','Un viaje visual por una nación que construye su futuro','Un viaggio visivo in una nazione che costruisce il suo futuro','Eine Bildreise durch ein Land, das seine Zukunft gestaltet','Geleceğini inşa eden bir ülkede görsel bir yolculuk','一次穿越正在创造未来之国的视觉之旅','未来を築く国をめぐるビジュアルの旅','미래를 만들어 가는 나라로 떠나는 시각 여행'],
 'مجلة رقمية من 26 صفحة عن الثقافة والسياحة والإعلام والهوية. قلّب الصفحات بنفسك أو شغّل العرض التلقائي، واستمع لأصوات المجلس والبحر، وتجوّل في خريطة المملكة.':['A 26-page digital magazine about culture, tourism, media and identity. Turn the pages yourself or start the slideshow, listen to the sounds of the majlis and the sea, and explore the map of the Kingdom.','Un magazine numérique de 26 pages sur la culture, le tourisme, les médias et l’identité. Tournez les pages ou lancez le diaporama, écoutez le majlis et la mer, et explorez la carte du Royaume.','Una revista digital de 26 páginas sobre cultura, turismo, medios e identidad. Pasa las páginas o inicia la presentación, escucha el majlis y el mar, y recorre el mapa del Reino.','Una rivista digitale di 26 pagine su cultura, turismo, media e identità. Sfoglia le pagine o avvia la presentazione, ascolta il majlis e il mare ed esplora la mappa del Regno.','Ein 26-seitiges digitales Magazin über Kultur, Tourismus, Medien und Identität. Blättern Sie selbst oder starten Sie die Diashow, hören Sie Majlis und Meer und erkunden Sie die Karte des Königreichs.','Kültür, turizm, medya ve kimlik üzerine 26 sayfalık dijital bir dergi. Sayfaları kendin çevir ya da gösteriyi başlat; meclisin ve denizin seslerini dinle, Krallığın haritasını keşfet.','一本26页的数字杂志，讲述文化、旅游、媒体与身份。亲手翻页或开启自动播放，聆听议事厅与大海的声音，探索王国地图。','文化・観光・メディア・アイデンティティを描く26ページのデジタル誌。自分でページをめくるか自動再生で、マジュリスと海の音を聴き、王国の地図を巡りましょう。','문화·관광·미디어·정체성을 담은 26쪽 디지털 매거진. 직접 넘기거나 자동 보기로 즐기고, 마즐리스와 바다의 소리를 들으며 왕국 지도를 둘러보세요.'],
+'اختر المدينة اللي تشبهك واضغط إرسال':['Pick the city that feels like you and tap Send','Choisissez la ville qui vous ressemble et appuyez sur Envoyer','Elige la ciudad que se parece a ti y pulsa Enviar','Scegli la città che ti somiglia e premi Invia','Wähle die Stadt, die zu dir passt, und tippe auf Senden','Sana benzeyen şehri seç ve Gönder’e dokun','选择最像你的城市并点击发送','あなたに似た都市を選んで送信','나와 닮은 도시를 고르고 보내기를 누르세요'],
+'إرسال':['Send','Envoyer','Enviar','Invia','Senden','Gönder','发送','送信','보내기'],
+'تم الإرسال ✓':['Sent ✓','Envoyé ✓','Enviado ✓','Inviato ✓','Gesendet ✓','Gönderildi ✓','已发送 ✓','送信済み ✓','보냄 ✓'],
+'الأكثر اختيارًا:':['Most chosen:','Le plus choisi :','Más elegida:','Più scelta:','Am häufigsten:','En çok seçilen:','最多选择:','最多:','가장 많이 선택:'],
+'الافتتاحية':['Editorial','Éditorial','Editorial','Editoriale','Editorial','Başyazı','卷首语','巻頭言','여는 글'],
+'المشهد الرقمي':['The Digital Scene','La scène numérique','La escena digital','La scena digitale','Die digitale Szene','Dijital sahne','数字之景','デジタルの情景','디지털의 풍경'],
+'الأزياء والهوية':['Fashion & Identity','Mode et identité','Moda e identidad','Moda e identità','Mode und Identität','Moda ve kimlik','时尚与身份','ファッションとアイデンティティ','패션과 정체성'],
+'السعودية بالأرقام':['Saudi Arabia in Numbers','L’Arabie saoudite en chiffres','Arabia Saudí en cifras','L’Arabia Saudita in cifre','Saudi-Arabien in Zahlen','Rakamlarla Suudi Arabistan','数字中的沙特','数字で見るサウジ','숫자로 보는 사우디'],
+'اختبر معلوماتك':['Test your knowledge','Testez vos connaissances','Pon a prueba tus conocimientos','Metti alla prova le tue conoscenze','Teste dein Wissen','Bilgini test et','测测你的知识','知識をテスト','지식 테스트'],
+'القارئ الصوتي والعرض التلقائي':['Audio reader & autoplay','Lecteur audio et lecture automatique','Lector de voz y reproducción automática','Lettore audio e riproduzione automatica','Vorlesen & automatische Wiedergabe','Sesli okuyucu ve otomatik oynatma','语音朗读与自动播放','音声読み上げと自動再生','음성 읽기와 자동 재생'],
+'مقاطع فيديو':['Videos','Vidéos','Vídeos','Video','Videos','Videolar','视频','動画','영상'],
+'عشر لغات':['Ten languages','Dix langues','Diez idiomas','Dieci lingue','Zehn Sprachen','On dil','十种语言','10言語','10개 언어'],
+'مشاركة':['Share','Partager','Compartir','Condividi','Teilen','Paylaş','分享','共有','공유'],
+'كرسي جابر':['Kursi Jaber','Kursi Jaber','Kursi Jaber','Kursi Jaber','Kursi Jaber','Kursi Jaber','库尔西·贾比尔项链','クルスィ・ジャービル','쿠르시 자베르'],
+'المرية':['Al-Mariya','Al-Mariya','Al-Mariya','Al-Mariya','Al-Mariya','Al-Mariya','玛丽亚项链','マリーヤ','마리야'],
+'ابدأ الرحلة':['Start the journey','Commencer le voyage','Empezar el viaje','Inizia il viaggio','Reise starten','Yolculuğa başla','开始旅程','旅を始める','여정 시작'],
+'مع موسيقى':['With music','Avec musique','Con música','Con musica','Mit Musik','Müzikli','有音乐','音楽あり','음악과 함께'],
+'بدون موسيقى':['Without music','Sans musique','Sin música','Senza musica','Ohne Musik','Müziksiz','无音乐','音楽なし','음악 없이'],
 'ابدأ الرحلة مع الموسيقى':['Start with music','Commencer en musique','Empezar con música','Inizia con la musica','Mit Musik starten','Müzikle başla','伴随音乐开始','音楽とともに始める','음악과 함께 시작'],
 'وضع العرض':['Slideshow','Diaporama','Presentación','Presentazione','Diashow','Sunum modu','演示模式','スライドショー','슬라이드쇼'],
 'ابدأ بدون صوت':['Start without sound','Commencer sans son','Empezar sin sonido','Inizia senza audio','Ohne Ton starten','Sessiz başla','静音开始','音なしで始める','소리 없이 시작'],
@@ -215,7 +233,7 @@ function apply(){
   busy = true; walk(document.body); busy = false;
   const b = document.querySelector('#langBtn .code'); if (b) b.textContent = LANG.toUpperCase();
 }
-function set(l){ LANG = l; try { localStorage.setItem('ms_lang', l); } catch (e) {} init(); apply(); setTimeout(apply, 60); }
+function set(l){ LANG = l; try { localStorage.setItem('ms_lang', l); } catch (e) {} init(); apply(); setTimeout(apply, 60); try { window.MS_PAGETR && MS_PAGETR.set(l); } catch (e) {} }
 window.MS_I18N = { LANGS, set, get: () => LANG, apply,
   picker(){ return `<h2 id="mTitle">اختر لغة المجلة</h2><p class="kick">تتغيّر الكلمات وتبقى المجلة تُقلَّب من اليمين إلى اليسار.</p>
     <div class="langs">${LANGS.map(([k, n]) => `<button class="lang${k === LANG ? ' on' : ''}" data-lang="${k}" lang="${k}"><b>${n}</b><span>${k.toUpperCase()}</span></button>`).join('')}</div>`; } };
