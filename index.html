@@ -7,7 +7,7 @@
 <meta name="description" content="مجلة رقمية تفاعلية عن الثقافة والسياحة والإعلام والهوية في المملكة العربية السعودية">
 <meta property="og:title" content="المشهد السعودي">
 <meta property="og:description" content="رحلة بصرية داخل وطن يصنع مستقبله — مجلة رقمية تفاعلية">
-<meta property="og:image" content="https://audi-scene.github.io/saudi-scene-/og-share.jpg"><meta property="og:image:secure_url" content="https://audi-scene.github.io/saudi-scene-/og-share.jpg"><meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:url" content="https://audi-scene.github.io/saudi-scene-/"><meta property="og:type" content="website"><meta name="twitter:image" content="https://audi-scene.github.io/saudi-scene-/og-share.jpg">
+<meta property="og:image" content="https://razn-alghazi.github.io/saudi-scene-/og-share.jpg"><meta property="og:image:secure_url" content="https://razn-alghazi.github.io/saudi-scene-/og-share.jpg"><meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:url" content="https://razn-alghazi.github.io/saudi-scene-/"><meta property="og:type" content="website"><meta name="twitter:image" content="https://razn-alghazi.github.io/saudi-scene-/og-share.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap">
@@ -129,13 +129,13 @@ nav.bar{width:100%;max-width:1240px;display:flex;align-items:center;justify-cont
 .cmp .handle::after{content:"";position:absolute;top:50%;left:50%;width:40px;height:40px;transform:translate(-50%,-50%);border-radius:50%;background:rgba(13,18,28,.7);border:2px solid var(--cream)}
 .cmp .tag{position:absolute;bottom:12px;padding:6px 12px;border-radius:99px;background:rgba(13,18,28,.75);font-size:13px;font-weight:700}
 .cmp input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize;margin:0}
-.map svg{width:100%;height:auto;display:block}
+.map svg{width:100%;height:auto;display:block;border-radius:14px;background:#0F3239}
 .pin{cursor:pointer}
-.pin circle.dot{fill:var(--brass);stroke:#1a1410;stroke-width:2;filter:drop-shadow(0 0 6px rgba(255,214,140,.9))}
+.pin .drop{fill:#E2B67E;stroke:#7A5320;stroke-width:1.2;filter:drop-shadow(0 2px 2px rgba(0,0,0,.25));transition:transform .2s;transform-box:fill-box;transform-origin:50% 100%}.pin:hover .drop,.pin.on .drop{fill:#D9632F;stroke:#A9441E;transform:scale(1.18)}
 .pin circle.ring{fill:none;stroke:var(--brass-2);stroke-width:2;animation:ring 2.2s ease-out infinite;transform-box:fill-box;transform-origin:center}
 .map{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .pin .hit{fill:transparent}
-.pin text{fill:var(--cream);font:700 14.5px var(--display);paint-order:stroke;stroke:#120e0b;stroke-width:4.5px;stroke-linejoin:round;direction:rtl;unicode-bidi:plaintext;pointer-events:none}
+.pin text{fill:#F7E6C4;font:800 14.5px var(--display);paint-order:stroke;stroke:#12291F;stroke-width:4.5px;stroke-linejoin:round;direction:rtl;unicode-bidi:plaintext;pointer-events:none}
 .cities{margin-top:12px}
 .pin.on circle.dot{fill:var(--cream)}
 .pin.trip circle.dot{fill:#f3d48f}
@@ -145,7 +145,7 @@ nav.bar{width:100%;max-width:1240px;display:flex;align-items:center;justify-cont
 .pimg img{display:block;margin:0 auto;max-width:100%;width:auto;height:auto;max-height:min(56vh,440px);border-radius:12px}
 .pimg.ph{display:grid;place-content:center;text-align:center;gap:6px;background:radial-gradient(circle at 50% 40%,#5B1F24,#1a1410)}
 .pimg.ph b{font-size:34px;color:var(--brass-2);text-shadow:0 0 24px rgba(255,226,170,.45)}.pimg.ph span{color:var(--cream-dim)}
-.pin.on text{fill:#F6E2B0}
+.pin.on text{fill:#F3C07A}
 .cities{display:grid;gap:8px;margin-top:12px}.reg span{display:block;font-size:12px;color:var(--brass);margin-bottom:4px}.cities .pick button{min-height:34px;font-size:13px}
 .place h3{margin:0 0 4px;font-size:22px}.place .ptext{margin:0 0 10px;color:var(--cream-dim);line-height:1.8}
 .place p{margin:0 0 12px;color:var(--cream-dim);line-height:1.7}
@@ -233,8 +233,8 @@ ul.ab{margin:0 0 10px;padding-inline-start:18px;line-height:1.9;color:var(--crea
 .ofgal{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px}
 .ofcard{margin:0;padding:8px;border:1px solid var(--line);border-radius:12px;background:radial-gradient(circle at 50% 40%,#3a2420,#120e0b);text-align:center}
 .ofcard img{width:100%;height:auto;display:block}.ofcard figcaption{display:grid;gap:2px;margin-top:4px}.ofcard b{font-size:13px}.ofcard span{font-size:11px;color:var(--cream-dim)}
-.likeme{margin-top:16px;padding-top:12px;border-top:1px solid var(--line);display:grid;gap:8px}.likeme .muted{margin:0}
-.lmres{display:grid;gap:6px}.lmrow{display:grid;grid-template-columns:120px 1fr 34px;align-items:center;gap:8px;font-size:13px}
+.likeme{margin-top:16px;padding-top:12px;border-top:1px solid var(--line);display:grid;gap:8px}.likeme .muted{margin:0}#lmSend{justify-self:start;min-width:120px}#lmSend:disabled{opacity:.55}
+.lmres{display:grid;gap:6px}.lmrow{display:grid;grid-template-columns:110px 1fr 70px;align-items:center;gap:8px;font-size:13px}
 .lmrow i{height:10px;border-radius:6px;background:linear-gradient(90deg,var(--brass),#f3d48f)}.lmrow b{color:var(--brass-2);text-align:left}.lmrow.me span{color:#f3d48f;font-weight:800}
 .tlv{list-style:none;margin:12px 0 0;padding:0;position:relative}.tlv::before{content:"";position:absolute;inset-block:6px;inset-inline-start:39px;width:2px;background:linear-gradient(var(--brass),rgba(180,147,90,.15))}
 .tlv li{display:grid;grid-template-columns:80px 1fr;gap:12px;padding:10px 0;position:relative}
@@ -259,6 +259,15 @@ body.tapread .rd:hover,body.tapread .rd:focus-visible{background:rgba(201,164,92
 .rdbar[hidden]{display:none}
 .rdopts{display:grid;gap:10px;margin-top:6px}.rdopt{display:grid;grid-template-columns:28px 1fr;column-gap:12px;align-items:center;text-align:start;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.03);color:var(--cream);font:inherit;cursor:pointer}
 .rdopt svg{grid-row:span 2;width:24px;height:24px;stroke:var(--brass-2)}.rdopt b{font-size:16px}.rdopt span{font-size:13px;color:var(--cream-dim)}.rdopt:hover{border-color:var(--brass)}
+.acts .startT{width:100%;margin:4px 0 2px!important;text-align:center;font-weight:700!important;font-size:1.6rem!important;color:#E6CC93!important;letter-spacing:.02em;opacity:1!important}.startRow{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;width:100%}
+/* hard book covers: stiff board with a cloth spine, bevelled edges and a soft gloss */
+.page.hardcover{background:#2a1512}
+.page.hardcover .inner::after{background:none!important}
+.page.hardcover .inner::before{content:"";position:absolute;inset:0;z-index:4;pointer-events:none;border-radius:2px;
+  box-shadow:inset 0 0 0 calc(var(--u) * .5) rgba(0,0,0,.35),inset 0 0 0 calc(var(--u) * .75) rgba(255,232,190,.18),inset 0 0 calc(var(--u) * 3) rgba(0,0,0,.45);
+  background:linear-gradient(115deg,rgba(255,255,255,.10),rgba(255,255,255,0) 28%,rgba(255,255,255,0) 70%,rgba(255,255,255,.06))}
+.page.hardcover[data-n="1"] .inner::before{background:linear-gradient(270deg,rgba(0,0,0,.55),rgba(0,0,0,.18) 2.6%,rgba(255,240,210,.16) 3.4%,rgba(0,0,0,.1) 4.4%,rgba(0,0,0,0) 7%),linear-gradient(115deg,rgba(255,255,255,.12),rgba(255,255,255,0) 30%,rgba(255,255,255,0) 72%,rgba(255,255,255,.06))}
+.page.hardcover:not([data-n="1"]) .inner::before{background:linear-gradient(90deg,rgba(0,0,0,.55),rgba(0,0,0,.18) 2.6%,rgba(255,240,210,.16) 3.4%,rgba(0,0,0,.1) 4.4%,rgba(0,0,0,0) 7%),linear-gradient(245deg,rgba(255,255,255,.12),rgba(255,255,255,0) 30%,rgba(255,255,255,0) 72%,rgba(255,255,255,.06))}
 </style>
 
 <div class="bg" aria-hidden="true"></div>
@@ -293,9 +302,9 @@ body.tapread .rd:hover,body.tapread .rd:focus-visible{background:rgba(201,164,92
       <h1>المشهد السعودي</h1>
       <p>مجلة رقمية من 26 صفحة عن الثقافة والسياحة والإعلام والهوية. قلّب الصفحات بنفسك أو شغّل العرض التلقائي، واستمع لأصوات المجلس والبحر، وتجوّل في خريطة المملكة.</p>
       <div class="acts">
-        <button class="btn primary" id="startSound"><svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>ابدأ الرحلة مع الموسيقى</button>
-        <button class="btn" id="startShow"><svg viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></svg>وضع العرض</button>
-        <button class="btn" id="startQuiet">ابدأ بدون صوت</button>
+        <p class="startT">ابدأ الرحلة</p>
+        <div class="startRow"><button class="btn primary" id="startSound"><svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>مع موسيقى</button>
+        <button class="btn" id="startQuiet"><svg viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></svg>بدون موسيقى</button></div>
         <button class="btn" data-open="lang"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg><span>اللغة</span><span class="code" style="opacity:.7">· Language</span></button>
         <button class="btn" id="resume" hidden></button>
       </div>
@@ -313,8 +322,9 @@ body.tapread .rd:hover,body.tapread .rd:focus-visible{background:rgba(201,164,92
 <script src="outfit.js"></script>
 <script src="i18n.js"></script>
 <script src="app.js"></script>
+<script src="pagetr.js"></script>
 
-<script>(function(){var b=document.getElementById('shareBtn');if(!b)return;var U='https://audi-scene.github.io/saudi-scene-/?v=3';
+<script>(function(){var b=document.getElementById('shareBtn');if(!b)return;var U='https://razn-alghazi.github.io/saudi-scene-/?v=3';
 function toast(t){var d=document.createElement('div');d.textContent=t;d.style.cssText='position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#1c1a17;color:#E8D9B5;border:1px solid #b89a5e;padding:10px 18px;border-radius:12px;z-index:99;font:15px system-ui';document.body.appendChild(d);setTimeout(function(){d.remove()},2200)}
 b.addEventListener('click',function(){var data={title:'المشهد السعودي',text:'رحلة بصرية داخل وطن يصنع مستقبله — مجلة رقمية تفاعلية',url:U};
 if(navigator.share){navigator.share(data).catch(function(){})}else if(navigator.clipboard){navigator.clipboard.writeText(U).then(function(){toast('تم نسخ رابط المجلة')},function(){prompt('انسخ الرابط',U)})}else{prompt('انسخ الرابط',U)}});})();</script>

@@ -74,7 +74,7 @@ const PALMS = {5:[66,1990,'الثقافة'],6:[1596,300,'السياحة'],15:[56
 const book = $('#book');
 for (let n = N; n >= 1; n--) {
   const p = document.createElement('div');
-  p.className = 'page'; p.dataset.n = n;
+  p.className = 'page' + (n === 1 || n === N ? ' hardcover' : ''); p.dataset.n = n; p.dataset.density = (n === 1 || n === N) ? 'hard' : 'soft';
   let html = `<div class="inner"><img class="pg" src="p-${String(n).padStart(2,'0')}.jpg" alt="صفحة ${n}" loading="${n<=4?'eager':'lazy'}" draggable="false"><div class="sheen"></div>`;
   for (const [x,y,w,h,go] of (LINKS[n]||[])) html += `<button class="hs" style="${box(x,y,w,h)}" data-go="${go}" aria-label="اذهب إلى صفحة ${go}"></button>`;
   for (const [x,y,act,label,ic] of (CTAS[n]||[])) html += `<button class="cta" style="left:${pct(x,PW)};top:${pct(y,PH)}" data-act="${act}">${ICON[ic]}<span>${label}</span></button>`;
@@ -297,6 +297,48 @@ function placeImg(p){
     : `<div class="pimg ph"><b>${p.name}</b><span>منطقة ${p.r}</span></div>`;
 }
 let MAP = null, trip = store.get('trip', []).filter(k => PLACES[k]);
+
+// illustrated travel-map motifs in a flat, warm style (all original vector drawings)
+const MI = {
+  palm: (x, y, k = 1) => `<g transform="translate(${x} ${y}) scale(${k})"><path d="M0 0 C1 -10 1 -20 -1 -30" stroke="#8B5A3C" stroke-width="3" fill="none"/>${[-60, -20, 20, 60, 100, 140].map(a => `<path d="M-1 -30 q${Math.cos(a * Math.PI / 180) * 10} ${Math.sin(a * Math.PI / 180) * 6 - 6} ${Math.cos(a * Math.PI / 180) * 18} ${Math.sin(a * Math.PI / 180) * 10 + 2}" stroke="#2E7F6C" stroke-width="4.5" fill="none" stroke-linecap="round"/>`).join('')}</g>`,
+  tree: (x, y, k = 1) => `<g transform="translate(${x} ${y}) scale(${k})"><path d="M0 0v-12M0 -8l-6 -5M0 -9l5 -4" stroke="#8B5A3C" stroke-width="2.2" fill="none"/><path d="M-13 -14 q0 -12 13 -13 q13 1 13 13 q-13 4 -26 0z" fill="#C2501F"/></g>`,
+  dunes: (x, y, k = 1) => `<g transform="translate(${x} ${y}) scale(${k})"><path d="M-46 0 Q-22 -26 0 -10 Q20 -30 48 0 Z" fill="#C98E55"/><path d="M-22 -14 Q-10 -8 0 -10 Q12 -22 20 -22 Q8 -8 0 0 L-46 0Z" fill="#E2B67E"/></g>`,
+  camel: (x, y, k = 1) => `<g transform="translate(${x} ${y}) scale(${k})" fill="#B04E22"><path d="M-18 -14 q4 -10 12 -8 q4 -8 10 -2 q4 4 8 2 l6 -10 l5 1 l-2 4 l-4 2 l-4 12 q-2 4 -6 4 h-22 q-4 0 -3 -5z"/><path d="M-16 -6v14M-10 -6v14M2 -6v14M8 -6v14" stroke="#B04E22" stroke-width="2.4"/></g>`,
+  mount: (x, y, k = 1) => `<g transform="translate(${x} ${y}) scale(${k})"><path d="M-40 0 L-14 -30 L0 -16 L16 -36 L44 0Z" fill="#3F7F78"/><path d="M-14 -30 L-6 -21 L-14 -18 L-20 -22Z M16 -36 L26 -24 L16 -20 L8 -26Z" fill="#D9E8E2"/></g>`,
+  rocks: (x, y, k = 1) => `<g transform="translate(${x} ${y}) scale(${k})"><path d="M-26 0 V-26 q0 -8 8 -8 h8 q4 0 4 4 v-6 q0 -6 8 -6 h6 q8 0 8 8 V0Z" fill="#C2501F"/><path d="M-20 -6 v-14 M-12 -4 v-20 M6 -6 v-24 M14 -4 v-16" stroke="#A9441E" stroke-width="2"/><path d="M-6 0 q4 -14 12 0z" fill="#A9441E"/></g>`,
+  arch: (x, y, k = 1) => `<g transform="translate(${x} ${y}) scale(${k})"><rect x="-26" y="-34" width="52" height="34" fill="#D8CDB4"/><path d="M-26 -34 h52 v-6 h-52z" fill="#B69E72"/>${[-16, 0, 16].map(d => `<path d="M${d - 6} 0 v-16 a6 6 0 0 1 12 0 v16z" fill="#6E5A3A"/>`).join('')}</g>`,
+  dallah: (x, y, k = 1) => `<g transform="translate(${x} ${y}) scale(${k})" fill="#B04E22"><path d="M-10 0 h20 q-2 -10 -6 -14 q4 -6 0 -14 h-8 q-4 8 0 14 q-4 4 -6 14z"/><path d="M-4 -28 q4 -6 8 0z"/><path d="M8 -16 q10 -2 14 -12 l2 2 q-4 12 -14 14" /><path d="M-8 -18 q-8 2 -6 10" stroke="#B04E22" stroke-width="2" fill="none"/></g>`,
+  balloon: (x, y, k = 1) => `<g transform="translate(${x} ${y}) scale(${k})"><path d="M0 -40 a20 22 0 0 1 20 22 q0 10 -14 22 h-12 q-14 -12 -14 -22 a20 22 0 0 1 20 -22z" fill="#C2501F"/><path d="M0 -40 q-8 18 -6 44 M0 -40 q8 18 6 44" stroke="#E2B67E" stroke-width="3" fill="none"/><path d="M-5 6 h10 v7 h-10z" fill="#8B5A3C"/><path d="M-6 4 l1 2 M6 4 l-1 2" stroke="#8B5A3C"/></g>`,
+  boat: (x, y, k = 1) => `<g transform="translate(${x} ${y}) scale(${k})"><path d="M-14 0 h28 l-5 6 h-18z" fill="#B04E22"/><path d="M0 -2 V-26 L12 -4Z" fill="#F4FBF6"/><path d="M-2 -2 V-20 L-10 -4Z" fill="#D9E8E2"/></g>`,
+  cloud: (x, y, k = 1) => `<g transform="translate(${x} ${y}) scale(${k})" fill="#F4FBF6"><path d="M-22 0 a8 8 0 0 1 6 -12 a10 10 0 0 1 18 -4 a9 9 0 0 1 16 6 a6 6 0 0 1 4 10z"/></g>`,
+  tower: (x, y, k = 1) => `<g transform="translate(${x} ${y}) scale(${k})"><path d="M-12 0 L-8 -52 Q0 -60 8 -52 L12 0Z" fill="#3F7F78"/><path d="M-6 -46 Q0 -30 6 -46 Q0 -54 -6 -46Z" fill="#A9C98F"/><path d="M-8 -20 h16 M-9 -10 h18" stroke="#D9E8E2" stroke-width="1.5"/></g>`,
+  fort: (x, y, k = 1) => `<g transform="translate(${x} ${y}) scale(${k})"><path d="M-24 0 V-22 h48 V0Z" fill="#C7834C"/><path d="M-24 -22 h48" stroke="#B04E22" stroke-width="2"/>${[-20, -10, 0, 10, 20].map(d => `<path d="M${d - 3} -22 v-5 h6 v5" fill="#C7834C"/>`).join('')}<path d="M-4 0 v-10 a4 4 0 0 1 8 0 v10z" fill="#A9441E"/><path d="M-16 -14 l3 -4 l3 4z M10 -14 l3 -4 l3 4z" fill="#A9441E"/></g>`,
+};
+const MAPSEA = () => [[70, 460], [40, 380], [110, 520], [200, 640], [640, 120], [700, 220], [640, 330], [60, 180], [745, 380]].map(([x, y]) => `<path d="M${x} ${y} q4 -4 8 0 q4 4 8 0 M${x + 6} ${y + 8} q4 -4 8 0 q4 4 8 0" stroke="#5FA3A0" stroke-width="2" fill="none" stroke-linecap="round"/>`).join('')
+  + MI.boat(96, 430, 1) + MI.boat(668, 280, .9) + MI.cloud(70, 90, 1.1) + MI.cloud(700, 80, 1) + MI.cloud(740, 470, 1.2);
+const MAPART = () => [
+  MI.mount(150, 150, 1.05), MI.dunes(320, 150, 1.1), MI.camel(345, 182, .9), MI.rocks(176, 272, .95), MI.palm(392, 288, .9), MI.palm(584, 326, 1), MI.palm(604, 336, .8),
+  MI.tower(476, 300, .8), MI.fort(420, 360, .9), MI.arch(176, 474, .9), MI.boat(150, 500, .9), MI.dallah(262, 404, .9), MI.dunes(520, 470, 1.4), MI.dunes(580, 520, 1.1),
+  MI.camel(470, 500, 1), MI.mount(340, 520, .9), MI.cloud(336, 498, .8), MI.tree(300, 390, 1), MI.tree(520, 400, .9), MI.tree(250, 280, .8), MI.balloon(520, 200, .9), MI.tree(400, 230, .8), MI.palm(240, 360, .7)
+].join('');
+
+const MAPROUTE = () => { const P = MAP.pts, line = ks => ks.filter(k => P[k]).map(k => P[k]); const path = pts => pts.map((p, i) => (i ? 'L' : 'M') + p[0] + ' ' + p[1]).join(' ');
+  return [['tabuk', 'alula', 'madinah', 'jeddah', 'makkah', 'taif', 'baha', 'abha', 'najran'], ['madinah', 'qassim', 'riyadh', 'ahsa', 'dammam'], ['jouf', 'hail', 'qassim']]
+    .map(r => `<path d="${path(line(r))}" fill="none" stroke="#F3D3AA" stroke-width="2" stroke-dasharray="2 7" stroke-linecap="round" opacity=".85"/>`).join(''); };
+const MAPFRAME = () => {
+  const cx = 720, cy = 560;
+  const rose = `<g transform="translate(${cx} ${cy})"><circle r="34" fill="#0F3239" stroke="#E2B67E" stroke-width="1.5"/><circle r="26" fill="none" stroke="#E2B67E" stroke-opacity=".5" stroke-dasharray="2 3"/>
+    <path d="M0 -30 L6 0 L0 30 L-6 0Z" fill="#E2B67E"/><path d="M-30 0 L0 6 L30 0 L0 -6Z" fill="#C2501F"/><path d="M0 -30 L6 0 L-6 0Z" fill="#F7E6C4"/><circle r="3" fill="#0F3239"/>
+    <text y="-38" text-anchor="middle" font-size="12" font-weight="800" fill="#E2B67E">N</text></g>`;
+  const turtle = (x, y) => `<g transform="translate(${x} ${y}) rotate(-25)"><ellipse rx="11" ry="8" fill="#3F7F78"/><path d="M-6 -4 h12 M-7 2 h14 M0 -8 v16" stroke="#2A5C55" stroke-width="1.2"/><circle cx="13" cy="0" r="3.5" fill="#6F8F5E"/><path d="M-6 -7 l-5 -5 M6 -7 l4 -6 M-6 7 l-5 5 M6 7 l4 6" stroke="#6F8F5E" stroke-width="3" stroke-linecap="round"/></g>`;
+  const fish = (x, y, c) => `<g transform="translate(${x} ${y})"><path d="M-9 0 q9 -8 18 0 q-9 8 -18 0z M9 0 l7 -5 v10z" fill="${c}"/><circle cx="-4" cy="-1" r="1.2" fill="#0F3239"/></g>`;
+  const coral = (x, y) => `<g transform="translate(${x} ${y})" stroke="#C2501F" stroke-width="3" stroke-linecap="round" fill="none"><path d="M0 0 v-16 M0 -8 l-7 -8 M0 -10 l6 -9 M-7 -16 l-3 -5 M6 -19 l4 -3"/></g>`;
+  const stars = [[40, 40], [130, 60], [420, 30], [560, 60], [760, 150], [30, 600], [600, 610]].map(([x, y]) => `<path d="M${x} ${y - 6} L${x + 1.6} ${y - 1.6} L${x + 6} ${y} L${x + 1.6} ${y + 1.6} L${x} ${y + 6} L${x - 1.6} ${y + 1.6} L${x - 6} ${y} L${x - 1.6} ${y - 1.6}Z" fill="#F3D3AA" opacity=".7"/>`).join('');
+  const sun = `<g transform="translate(660 70)"><circle r="20" fill="#E2B67E"/><circle r="28" fill="none" stroke="#E2B67E" stroke-opacity=".45" stroke-dasharray="3 5" stroke-width="3"/></g>`;
+  const title = `<g transform="translate(400 22)"><path d="M-110 -14 h220 l-12 14 l12 14 h-220 l12 -14z" fill="#5B1F24" stroke="#E2B67E" stroke-width="1.5"/><text y="6" text-anchor="middle" font-size="16" font-weight="800" fill="#F7E6C4" style="direction:rtl">المملكة العربية السعودية</text></g>`;
+  const frame = `<rect x="6" y="6" width="${MAP.W - 12}" height="${MAP.H - 12}" rx="14" fill="none" stroke="#E2B67E" stroke-width="2"/><rect x="13" y="13" width="${MAP.W - 26}" height="${MAP.H - 26}" rx="10" fill="none" stroke="#E2B67E" stroke-opacity=".45" stroke-dasharray="1 6" stroke-linecap="round" stroke-width="2.5"/>`;
+  return turtle(70, 300) + turtle(690, 330) + fish(120, 600, '#E2B67E') + fish(60, 520, '#C2501F') + fish(740, 260, '#E2B67E') + coral(240, 630) + coral(256, 634) + stars + sun + rose + frame + title;
+};
 async function loadMap(){ if (!MAP) { try { MAP = await (await fetch('map.json')).json(); for (const k of Object.keys(MAP.pts)) if (!PLACES[k]) delete MAP.pts[k]; } catch (e) { MAP = null; } } return MAP; }
 async function openMap(){
   if (!await loadMap()) { openModal('<h2 id="mTitle">خريطة المملكة</h2><p>تعذّر تحميل الخريطة. حاول مرة أخرى.</p>'); return; }
@@ -311,19 +353,22 @@ async function openMap(){
     const pick = opts.find(o => !hit(o[3]) && o[3][0] > 0 && o[3][2] < MAP.W) || opts[0]; boxes.push(pick[3]); LB[k] = pick; });
   const pins = Object.entries(MAP.pts).map(([k,[x,y]]) => { const [px, py] = D[k], moved = Math.hypot(px - x, py - y) > 2;
     return `<g class="pin" tabindex="0" role="button" data-k="${k}" aria-label="${PLACES[k].name}">
-      ${moved ? `<line x1="${x}" y1="${y}" x2="${px}" y2="${py}" stroke="#D2B07A" stroke-width="1.2" opacity=".7"/><circle cx="${x}" cy="${y}" r="2.5" fill="#D2B07A"/>` : ''}
-      <circle class="hit" cx="${px}" cy="${py}" r="17"/><circle class="ring" cx="${px}" cy="${py}" r="8"/><circle class="dot" cx="${px}" cy="${py}" r="7"/>
+      ${moved ? `<line x1="${x}" y1="${y}" x2="${px}" y2="${py}" stroke="#4E8F5A" stroke-width="1.2" opacity=".7"/><circle cx="${x}" cy="${y}" r="2.5" fill="#4E8F5A"/>` : ''}
+      <circle class="hit" cx="${px}" cy="${py - 8}" r="17"/><path class="drop" d="M${px} ${py} c-3 -6 -9 -10 -9 -16 a9 9 0 1 1 18 0 c0 6 -6 10 -9 16z"/><circle cx="${px}" cy="${py - 16}" r="3.4" fill="#F4FBF6"/>
       <text x="${LB[k][0]}" y="${LB[k][1]}" text-anchor="${LB[k][2]}">${PLACES[k].name}</text></g>`; }).join('');
   openModal(`<h2 id="mTitle">خريطة المملكة</h2><p class="kick">اضغط على أي مدينة لتتعرف عليها</p>
     <div class="grid2"><div><div class="map"><svg viewBox="0 0 ${MAP.W} ${MAP.H}" role="img" aria-label="خريطة المملكة العربية السعودية">
-      <defs><radialGradient id="land" cx="50%" cy="45%" r="70%"><stop offset="0" stop-color="#4a2c22"/><stop offset="1" stop-color="#2a1a14"/></radialGradient>
-      <filter id="glow"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
-      ${MAP.near.map(d=>`<path d="${d}" fill="rgba(226,216,199,.05)" stroke="rgba(226,216,199,.12)"/>`).join('')}
-      <path d="${MAP.sa}" fill="url(#land)" stroke="#D2B07A" stroke-width="2.5" filter="url(#glow)"/>${pins}</svg></div>
+      <defs><radialGradient id="seaG" cx="45%" cy="45%" r="75%"><stop offset="0" stop-color="#1E5A63"/><stop offset="1" stop-color="#0F3239"/></radialGradient><radialGradient id="landG" cx="50%" cy="45%" r="65%"><stop offset="0" stop-color="#6F8F5E"/><stop offset="1" stop-color="#4C6B45"/></radialGradient><pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#2F5B46"/><path d="M0 0v7" stroke="#28503D" stroke-width="2.4"/></pattern>
+      <pattern id="grain" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.5" r=".7" fill="#A9C98F" opacity=".35"/><circle cx="4.5" cy="4.2" r=".5" fill="#E2B67E" opacity=".25"/></pattern>
+      <filter id="coast"><feMorphology operator="dilate" radius="5" in="SourceAlpha" result="d"/><feGaussianBlur in="d" stdDeviation="1.5" result="b"/><feFlood flood-color="#E9D9B5"/><feComposite in2="b" operator="in" result="w"/><feMerge><feMergeNode in="w"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+      <rect x="-50" y="-50" width="${MAP.W + 100}" height="${MAP.H + 100}" fill="url(#seaG)"/>${MAPSEA()}
+      ${MAP.near.map(d=>`<path d="${d}" fill="url(#hatch)" stroke="#16323A" stroke-width="3"/>`).join('')}
+      <path d="${MAP.sa}" fill="url(#landG)" filter="url(#coast)"/><path d="${MAP.sa}" fill="url(#grain)"/>${MAPROUTE()}${MAPART()}${pins}${MAPFRAME()}</svg></div>
       <div class="cities">${REGIONS.map(r => `<div class="reg"><span>${r}</span><div class="pick">${Object.keys(PLACES).filter(k => PLACES[k].r === r).map(k => `<button data-city="${k}">${PLACES[k].name}</button>`).join('')}</div></div>`).join('')}</div></div>
       <div><div class="place" id="place"></div></div></div>
-    <div class="likeme"><label class="lb">وجهة تشبهني</label><p class="muted">اختر المنطقة ثم المدينة اللي تشبهك، وشوف كم واحد اختارها معك</p>
-      <div class="pick" id="lmReg">${REGIONS.map(r => `<button data-lr="${r}">${r}</button>`).join('')}</div><div class="pick" id="lmCity"></div>
+    <div class="likeme"><label class="lb">وجهة تشبهني</label><p class="muted">اختر المدينة اللي تشبهك واضغط إرسال</p>
+      <div class="pick" id="lmCity">${Object.keys(PLACES).map(k => `<button data-lc="${k}">${PLACES[k].name}</button>`).join('')}</div>
+      <button class="btn primary" id="lmSend" disabled>إرسال</button>
       <p class="muted" id="lmStat" aria-live="polite"></p><div class="lmres" id="lmRes"></div></div>`, async () => {
     const show = k => { const p = PLACES[k];
       mBody.querySelectorAll('.pin').forEach(g => g.classList.toggle('on', g.dataset.k === k));
@@ -339,18 +384,20 @@ async function openMap(){
     show('riyadh');
     // وجهة تشبهني: one vote per person, shared tally
     const db = await cap('db'), user = await cap('user'); let mine = store.get('likeme', null), all = [], unsub = null, timer = null;
+    let sel = mine && PLACES[mine.city] ? mine.city : null;
     const paint = () => { const box = $('#lmRes'); if (!box) return;
       const votes = db ? all : (mine ? [mine] : []), n = votes.length, cnt = {};
       votes.forEach(v => { if (PLACES[v.city]) cnt[v.city] = (cnt[v.city] || 0) + 1; });
-      $('#lmStat').textContent = n ? `عدد المشاركين: ${n}` : 'كن أول من يختار.';
-      box.innerHTML = Object.entries(cnt).sort((p, q) => q[1] - p[1]).map(([k, c]) => `<div class="lmrow${mine && mine.city === k ? ' me' : ''}"><span>${PLACES[k].name}</span><i style="width:${Math.max(6, c / n * 100)}%"></i><b>${c}</b></div>`).join(''); };
-    const cities = r => { $('#lmCity').innerHTML = Object.keys(PLACES).filter(k => PLACES[k].r === r).map(k => `<button data-lc="${k}" class="${mine && mine.city === k ? 'on' : ''}">${PLACES[k].name}</button>`).join('');
-      mBody.querySelectorAll('[data-lr]').forEach(b => b.classList.toggle('on', b.dataset.lr === r)); };
-    $('#lmReg').onclick = e => { const b = e.target.closest('[data-lr]'); if (b) cities(b.dataset.lr); };
-    $('#lmCity').onclick = async e => { const b = e.target.closest('[data-lc]'); if (!b) return; const k = b.dataset.lc;
-      mine = {city: k, region: PLACES[k].r, at: new Date().toISOString()}; store.set('likeme', mine); cities(PLACES[k].r); paint(); show(k);
+      const rows = Object.entries(cnt).sort((p, q) => q[1] - p[1]);
+      $('#lmStat').innerHTML = n ? `عدد المشاركين: <b>${n}</b>${rows[0] ? ` · الأكثر اختيارًا: <b>${PLACES[rows[0][0]].name}</b>` : ''}` : 'كن أول من يختار.';
+      box.innerHTML = rows.map(([k, c]) => `<div class="lmrow${mine && mine.city === k ? ' me' : ''}"><span>${PLACES[k].name}</span><i style="width:${Math.max(6, c / n * 100)}%"></i><b>${Math.round(c / n * 100)}% · ${c}</b></div>`).join(''); };
+    const mark = () => { mBody.querySelectorAll('[data-lc]').forEach(b => b.classList.toggle('on', b.dataset.lc === sel));
+      const btn = $('#lmSend'); btn.disabled = !sel || (mine && mine.city === sel); btn.textContent = mine && mine.city === sel ? 'تم الإرسال ✓' : 'إرسال'; };
+    $('#lmCity').onclick = e => { const b = e.target.closest('[data-lc]'); if (!b) return; sel = b.dataset.lc; mark(); };
+    $('#lmSend').onclick = async () => { if (!sel) return; const k = sel;
+      mine = {city: k, region: PLACES[k].r, at: new Date().toISOString()}; store.set('likeme', mine); mark(); paint(); toast('تم إرسال اختيارك: ' + PLACES[k].name);
       try { const id = user ? await user.id() : null; if (db && id) await db.collection('likeme').doc(id).set(mine); } catch (err) {} };
-    if (mine && PLACES[mine.city]) cities(PLACES[mine.city].r);
+    mark();
     if (db) { timer = setTimeout(paint, 10000);
       try { unsub = db.collection('likeme').limit(1000).onSnapshot(snap => { clearTimeout(timer); all = (snap.docs || []).map(d => typeof d.data === 'function' ? d.data() : (d.data || d)); paint(); }, () => { clearTimeout(timer); paint(); }); } catch (err) { paint(); } }
     else paint();
@@ -533,7 +580,7 @@ function openSurvey(){
     const db = await cap('db'), user = await cap('user');
     if (modal.hidden || !$('#wall')) return;
     let unsub = null, timer = null;
-    if (!db) $('#gInfo').textContent = 'كلمتك تُحفظ على جهازك.';
+    if (!db) $('#gInfo').textContent = 'الدفتر يظهر عند فتح المجلة من رابطها على Claude.';
     else {
       timer = setTimeout(() => { if ($('#gInfo')) $('#gInfo').textContent = 'تعذّر تحميل الدفتر الآن.'; }, 10000);
       try {
@@ -567,7 +614,7 @@ const music = new Audio('music.mp3'); music.loop = true; music.volume = .6; musi
 const mBtn = $('#music');
 const setMusic = on => { mBtn.setAttribute('aria-pressed', on); mBtn.setAttribute('aria-label', on ? 'إيقاف الموسيقى' : 'تشغيل الموسيقى');
   if (on) music.play().catch(() => setMusic(false)); else music.pause(); };
-mBtn.onclick = () => { setMusic(music.paused); soundOn = !music.paused; setTimeout(ambient, 50); };
+mBtn.onclick = () => { if (music.paused) NOMUSIC = false; setMusic(music.paused); soundOn = !music.paused; setTimeout(ambient, 50); };
 let ducks = 0; function duck(on){ ducks = Math.max(0, ducks + (on ? 1 : -1)); music.volume = ducks ? .15 : .6; }
 let AC = null, scene = null;
 let MASTER = null;
@@ -581,7 +628,8 @@ function hit(c, out, t, f0, f1, vol, dec){
 function ping(c, out, t, base){ [1, 1.55, 2.2].forEach((m, i) => { const o = c.createOscillator(), g = c.createGain(); o.frequency.value = (base || 2350) * m;
   g.gain.setValueAtTime(.12 / (i + 1), t); g.gain.exponentialRampToValueAtTime(.0005, t + .6); o.connect(g).connect(out); o.start(t); o.stop(t + .65); }); }
 function chime(){ try { const c = ac(), g = c.createGain(); g.gain.value = .6; g.connect(MASTER); [0, .12, .24].forEach((d, i) => ping(c, g, c.currentTime + d, [1320, 1660, 1980][i])); } catch (e) {} }
-function drums(c, out, start, end){ const beat = 60 / 96, pat = [1,0,0,1,0,1,0,0], hi = [0,0,1,0,0,0,1,1]; let t = start, k = 0;
+let NOMUSIC = false;
+function drums(c, out, start, end){ if (NOMUSIC) return; const beat = 60 / 96, pat = [1,0,0,1,0,1,0,0], hi = [0,0,1,0,0,0,1,1]; let t = start, k = 0;
   while (t < end) { if (pat[k % 8]) hit(c, out, t, 115, 48, .9, .45); if (hi[k % 8]) hit(c, out, t, 260, 150, .45, .18); t += beat / 2; k++; } }
 const SCENES = {
   wind(c, out, T){ const n = c.createBufferSource(); n.buffer = noiseBuf(c, 4); n.loop = true; const bp = c.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = .7;
@@ -621,7 +669,7 @@ const SCENES = {
 const AMBIENT = {4:'wind', 5:'majlis', 6:'night', 7:'night', 9:'wind', 10:'wind', 11:'wind', 12:'waves', 13:'waves', 17:'library', 20:'ardah'};
 let amb = null;
 function ambient(){
-  const want = (!music.paused || soundOn) ? (visible().map(n => AMBIENT[n]).find(Boolean) || null) : null;
+  let want = (!music.paused || soundOn) ? (visible().map(n => AMBIENT[n]).find(Boolean) || null) : null; if (NOMUSIC && want === 'ardah') want = 'wind';
   if (amb && amb.name === want) return;
   if (amb) { const a = amb; amb = null; clearInterval(a.loop); try { a.g.gain.setTargetAtTime(0, AC.currentTime, .4); setTimeout(() => a.g.disconnect(), 1500); } catch (e) {} duck(false); }
   if (!want) return;
@@ -656,9 +704,11 @@ function stopReading(){ if (!reading) return; reading = false; readBtn.setAttrib
 let BOXES = null, tapRead = false, curRd = null;
 async function loadTexts(){ if (!TEXTS) { try { TEXTS = await (await fetch('texts.json')).json(); } catch (e) { TEXTS = {}; } } return TEXTS; }
 async function loadBoxes(){ if (!BOXES) { try { BOXES = await (await fetch('textboxes.json')).json(); } catch (e) { BOXES = {}; } } return BOXES; }
-function bestVoice(){
-  const vs = (speechSynthesis.getVoices() || []).filter(v => /^ar/i.test(v.lang));
-  const score = v => (/ar[-_]SA/i.test(v.lang) ? 4 : 0) + (/premium|enhanced|natural|neural|siri/i.test(v.name) ? 6 : 0) + (/google/i.test(v.name) ? 3 : 0) + (v.localService ? 0 : 1);
+const LOC = {ar: 'ar-SA', en: 'en-US', fr: 'fr-FR', es: 'es-ES', it: 'it-IT', de: 'de-DE', tr: 'tr-TR', zh: 'zh-CN', ja: 'ja-JP', ko: 'ko-KR'};
+const rdLang = () => { try { return (window.MS_PAGETR && MS_PAGETR.lang()) || 'ar'; } catch (e) { return 'ar'; } };
+function bestVoice(loc){
+  const pre = loc.slice(0, 2), vs = (speechSynthesis.getVoices() || []).filter(v => v.lang.toLowerCase().startsWith(pre));
+  const score = v => (v.lang.replace('_', '-').toLowerCase() === loc.toLowerCase() ? 4 : 0) + (/premium|enhanced|natural|neural|siri/i.test(v.name) ? 8 : 0) + (/google|microsoft.*online/i.test(v.name) ? 5 : 0) + (v.localService ? 0 : 1);
   return vs.sort((x, y) => score(y) - score(x))[0] || null;
 }
 try { speechSynthesis.onvoiceschanged = () => {}; speechSynthesis.getVoices(); } catch (e) {}
@@ -668,11 +718,12 @@ async function speakList(list, onDone){
   const done = () => { onDone && onDone(); stopReading(); };
   if (ttsCap === undefined) ttsCap = await cap('tts');
   if (!reading) return;
-  const chunks = list.flatMap(t => t.match(/[^.!؟?]{1,600}[.!؟?]?/g) || [t]).map(t => t.trim()).filter(Boolean);
-  if (ttsCap) { try { await ttsCap.speak(chunks.map(text => ({text, voice: 'rounded', language: 'ar-SA'}))); } catch (e) {} done(); return; }
+  const loc = LOC[rdLang()] || 'ar-SA';
+  const chunks = list.flatMap(t => t.match(/[^.!؟?。！？]{1,600}[.!؟?。！？]?/g) || [t]).map(t => t.trim()).filter(Boolean);
+  if (ttsCap) { try { await ttsCap.speak(chunks.map(text => ({text, voice: 'rounded', language: loc}))); } catch (e) {} done(); return; }
   if ('speechSynthesis' in window) {
-    const v = bestVoice();
-    chunks.forEach((ch, i) => { const u = new SpeechSynthesisUtterance(ch); u.lang = 'ar-SA'; if (v) u.voice = v; u.rate = .92; u.pitch = 1;
+    const v = bestVoice(loc);
+    chunks.forEach((ch, i) => { const u = new SpeechSynthesisUtterance(ch); u.lang = loc; if (v) u.voice = v; u.rate = .95; u.pitch = 1;
       if (i === chunks.length - 1) u.onend = done; speechSynthesis.speak(u); });
     return;
   }
@@ -685,7 +736,7 @@ async function setTapRead(on){
     document.querySelectorAll('.page[data-n]').forEach(p => { if (p.querySelector('.rd')) return; const n = p.dataset.n, inner = p.querySelector('.inner');
       (B[n] || []).forEach((it, k) => { const b = document.createElement('button'); b.className = 'rd' + (it.h ? ' h' : ''); b.setAttribute('style', box(...it.r)); b.dataset.rd = n + ':' + k; b.setAttribute('aria-label', 'اقرأ: ' + it.t.slice(0, 40));
         ['mousedown','touchstart','pointerdown'].forEach(ev => b.addEventListener(ev, e => e.stopPropagation(), {passive: true}));
-        b.onclick = e => { e.stopPropagation(); if (curRd === b && reading) { stopReading(); return; } document.querySelectorAll('.rd.on').forEach(x => x.classList.remove('on')); curRd = b; b.classList.add('on'); speakList([it.t], () => b.classList.remove('on')); };
+        b.onclick = e => { e.stopPropagation(); if (curRd === b && reading) { stopReading(); return; } document.querySelectorAll('.rd.on').forEach(x => x.classList.remove('on')); curRd = b; b.classList.add('on'); speakList([(window.MS_PAGETR && MS_PAGETR.text(n, k)) || it.t], () => b.classList.remove('on')); };
         inner.appendChild(b); }); });
     $('#rdBar').hidden = false; toast('اضغط على أي عنوان أو فقرة في الصفحة ليُقرأ');
   } else { $('#rdBar').hidden = true; stopReading(); document.querySelectorAll('.rd.on').forEach(x => x.classList.remove('on')); }
@@ -693,7 +744,9 @@ async function setTapRead(on){
 readBtn.onclick = async () => {
   if (tapRead) { setTapRead(false); return; }
   if (reading) { stopReading(); return; }
-  const T = await loadTexts(), pages = visible(), items = pages.flatMap(n => (T[n] || []).map(x => ({...x, n})));
+  const pages = visible(); let items;
+  if (rdLang() !== 'ar') { const B = await loadBoxes(); items = pages.flatMap(n => (B[n] || []).map((x, k) => ({t: MS_PAGETR.text(n, k) || x.t, h: x.h, n}))); }
+  else { const T = await loadTexts(); items = pages.flatMap(n => (T[n] || []).map(x => ({...x, n}))); }
   openModal(`<h2 id="mTitle">القارئ</h2><p class="kick">اختر طريقة الاستماع</p>
     <div class="rdopts">
       <button class="rdopt" data-read="tap">${ICON.sound}<b>اضغط على النص ليُقرأ</b><span>اضغط على أي عنوان أو فقرة في الصفحة وتسمعها</span></button>
@@ -712,7 +765,7 @@ $('#rdStop').onclick = () => setTapRead(false);
 let autoT = null; const autoBtn = $('#auto');
 function stopAuto(){ if (!autoT) return; clearInterval(autoT); autoT = null; autoBtn.setAttribute('aria-pressed', 'false'); autoBtn.setAttribute('aria-label', 'وضع العرض التلقائي'); }
 function startAuto(){
-  stopAuto(); if (music.paused) setMusic(true);
+  stopAuto(); if (music.paused && !NOMUSIC) setMusic(true);
   autoBtn.setAttribute('aria-pressed', 'true'); autoBtn.setAttribute('aria-label', 'إيقاف العرض التلقائي');
   try { document.documentElement.requestFullscreen?.().catch(() => {}); } catch (e) {}
   autoT = setInterval(() => { if (!$('#modal').hidden || !flip) return; if (visible().includes(N)) { flip.turnToPage(toIndex(1)); onShown(); return; } step(1); }, 7000);
@@ -731,15 +784,13 @@ function openAbout(){
     <p class="abp">مجلة رقمية من ستٍّ وعشرين صفحة تبدأ من الثقافة، وتمرّ بالسياحة والإعلام والتحول الرقمي والتعليم والأزياء والهوية والإنجازات، وتنتهي عند الأرقام ومستقبلٍ تُبنى ملامحه اليوم.</p>
     <label class="lb">فكرة المجلة</label><p class="abp">انطلقت الفكرة من سؤال بسيط: كيف نروي قصة المملكة اليوم بصورة تُرى وتُسمع وتُعاش؟ فجاءت «المشهد السعودي» مجلةً تجمع روح المطبوع بإمكانات الرقمي؛ صفحات تُقلَّب كأي مجلة حقيقية، وهوية بصرية مستوحاة من العمارة النجدية ونقوش السدو، وتجارب تفاعلية تجعل القارئ جزءًا من المشهد لا مجرد متفرّج.</p>
     <label class="lb">الجمهور</label><p class="abp">صُمّمت للقارئ السعودي الذي يعتز بهويته، وللزائر الذي يريد أن يتعرف على المملكة، وللطلاب والمهتمين بالإعلام الرقمي والتصميم.</p>
-    ${L('أقسام العدد', ['الافتتاحية: رسالة من رئيسة التحرير', 'المملكة اليوم: مشهد يتجدد بين الذاكرة ورؤية 2030', 'المشهد الثقافي: من السدو والعرضة إلى السينما ومهرجان البحر الأحمر', 'المشهد السياحي: الرياض والعلا والبحر الأحمر وجزر فرسان', 'المشهد الإعلامي: إعلام يواكب التحول', 'التحول الرقمي: خدمات تُنجز من شاشة الهاتف', 'التعليم: استثمار في الإنسان', 'الأزياء والهوية: أسبوع الرياض للأزياء والعمارة السعودية', 'الإنجازات والتحولات، والمملكة بالأرقام', 'قصة بصرية، والمشهد مستمر نحو إكسبو 2030 وكأس العالم 2034'])}
-    ${L('مراحل العمل', ['البحث وجمع المعلومات والأرقام من مصادر رسمية', 'كتابة المحتوى وتحريره لكل قسم', 'بناء الهوية البصرية: الألوان والخط والزخارف', 'تصميم الصفحات الست والعشرين في كانفا', 'التنسيق النهائي في بوربوينت', 'تحويلها إلى مجلة رقمية تفاعلية ونشرها عبر GitHub'])}
+    ${L('أقسام العدد', ['الافتتاحية', 'المملكة اليوم', 'المشهد الثقافي', 'المشهد السياحي', 'المشهد الإعلامي', 'المشهد الرقمي', 'التعليم وبناء المستقبل', 'الأزياء والهوية', 'الإنجازات والتحولات', 'السعودية بالأرقام', 'قصة بصرية'])}
     <label class="lb">الألوان المستخدمة</label><div class="abcols">${COLS.map(([c,n,u]) => `<div><i style="background:${c}"></i><b>${n}</b><span>${u}</span><code>${c}</code></div>`).join('')}</div>
     ${L('الخطوط', ['<b>Tajawal Bold</b> — للعناوين والأرقام', '<b>Tajawal</b> — لنصوص القراءة والتعليقات', 'خط عربي هندسي واضح يجمع بين البساطة والطابع العصري'])}
     ${L('الزخارف والتطريزات', ['المثلثات النجدية — مستوحاة من زخارف أبواب ونوافذ البيوت الطينية', 'الحواف المسنّنة (الشرفات) — من أعالي جدران القصور النجدية', 'نقوش السدو — في الشرائط والفواصل بين الأقسام', 'الأقواس النجدية — إطارات الصور على شكل أبواب ونوافذ', 'النخيل والدلة والفناجيل — رموز الكرم والهوية', 'الخط الرفيع حول رقم الصفحة — توقيع ثابت في كل صفحة'])}
     ${L('الخلفية', ['خريطة العالم ليلًا، تنير فيها المملكة العربية السعودية وحدها بأضوائها الذهبية، لتكون المملكة هي المشهد', 'وهجٌ أبيض يحيط بالمجلة كأنها نافذة مضيئة على الخريطة'])}
     ${L('الأصوات', ['أغنية «عشق وحمية» خلفية موسيقية للمجلة تصاحب القراءة', 'صوت تقليب الورق عند كل صفحة', 'أصوات تتغيّر مع الصفحات: نسيم الصحراء، سكون الليل، أمواج البحر، المجلس، المكتبة، وإيقاع العرضة'])}
-    ${L('التنسيق', ['قياس كل صفحة 21.37 × 30.28 سم بتوزيع عمودي', 'عرض بصفحتين متقابلتين مثل المجلة المطبوعة، يُقرأ من اليمين إلى اليسار', 'تبادل بين صفحات داكنة وفاتحة ليتنقّل القارئ بين أجواء الليل والنهار', 'هوامش ثابتة وشريط زخرفي أعلى كل صفحة يوحّد الهوية البصرية'])}
-    ${L('التجارب التفاعلية', ['خريطة المملكة بتسع عشرة وجهة مع نبذة وصور لكل مدينة، و«وجهة تشبهني» مع عدد المشاركين', 'تنسيق الزي: الزي الرجالي بالبشت ونسفات الشماغ السبع، وأزياء المناطق، والعباءة، والزي الشعبي النسائي، مع «اعرف القطعة» ومعرض تصاميم الزوار', 'تاريخ المملكة وإنجازاتها من 1727 إلى 2030', 'اختبر معلوماتك، وأي وجهة تشبهك؟', 'القارئ الصوتي، ووضع العرض التلقائي، ومقاطع فيديو داخل الصفحات', 'كلمة للوطن في دفتر الزوار، والمجلة بعشر لغات'])}`);
+    ${L('التجارب التفاعلية', ['خريطة المملكة ووجهة تشبهني', 'صمّم زيّك', 'الخط الزمني', 'اختبر معلوماتك', 'القارئ الصوتي والعرض التلقائي', 'مقاطع فيديو', 'كلمة للوطن', 'عشر لغات'])}`);
 }
 function openLang(){ openModal(MS_I18N.picker(), () => mBody.querySelector('.langs').onclick = e => { const b = e.target.closest('[data-lang]'); if (b) { MS_I18N.set(b.dataset.lang); closeModal(); } }); }
 const TOC = [[1,'الغلاف'],[2,'من رئيسة التحرير'],[3,'المحتويات'],[4,'المملكة اليوم'],[5,'المشهد الثقافي'],[6,'المشهد السياحي'],[8,'الرياض'],[9,'العُلا'],[12,'البحر الأحمر'],[13,'جزر فرسان'],[14,'تجربة سياحية مرئية'],[15,'المشهد الإعلامي'],[16,'التحول الرقمي والخدمات'],[17,'التعليم وبناء المستقبل'],[18,'أسبوع الموضة في الرياض'],[19,'الأناقة بملامح سعودية'],[20,'الهوية السعودية'],[21,'الإنجازات والتحولات'],[22,'المملكة بالأرقام'],[23,'مسيرة وطن'],[24,'قصة بصرية'],[25,'المشهد مستمر'],[26,'الغلاف الأخير']];
@@ -754,9 +805,8 @@ const OPEN = {toc: openToc, lang: openLang, about: openAbout, more: openMore, ma
 const intro = $('#intro');
 let startAt = 1; try { startAt = +sessionStorage.getItem('ms_resume') || 1; sessionStorage.removeItem('ms_resume'); } catch (e) {}
 const openBook = () => { intro.hidden = true; book.style.opacity = 1; };
-$('#startSound').onclick = () => { openBook(); soundOn = true; setMusic(true); ac(); };
-$('#startShow').onclick = () => { openBook(); soundOn = true; ac(); startAuto(); };
-$('#startQuiet').onclick = openBook;
+$('#startSound').onclick = () => { NOMUSIC = false; openBook(); soundOn = true; setMusic(true); ac(); startAuto(); };
+$('#startQuiet').onclick = () => { NOMUSIC = true; openBook(); soundOn = true; setMusic(false); ac(); startAuto(); setTimeout(ambient, 300); };
 if (startAt > 1) openBook(); else book.style.opacity = 0;   // before opening, only the Kingdom map shows
 const last = store.get('last', 1);
 if (last > 2 && startAt === 1) { const r = $('#resume'); r.hidden = false; r.textContent = `أكمل من صفحة ${last}`; r.onclick = () => { openBook(); go(last); }; }

@@ -34,6 +34,12 @@ function defs(skin){
     <linearGradient id="silver" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F4F6F8"/><stop offset=".5" stop-color="#A9AFB6"/><stop offset="1" stop-color="#E3E6EA"/></linearGradient>
     <linearGradient id="burqaG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#241E36"/><stop offset=".4" stop-color="#3E3450"/><stop offset=".55" stop-color="#7A6844"/><stop offset=".7" stop-color="#3A3048"/><stop offset="1" stop-color="#1E1A2C"/></linearGradient>
     <radialGradient id="faceSh" cx=".5" cy=".42" r=".66"><stop offset=".7" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".1"/></radialGradient>
+    <linearGradient id="faceContour" x1="0" x2="1"><stop offset="0" stop-color="#5a2a18" stop-opacity=".34"/><stop offset=".22" stop-color="#5a2a18" stop-opacity="0"/><stop offset=".78" stop-color="#5a2a18" stop-opacity="0"/><stop offset="1" stop-color="#5a2a18" stop-opacity=".34"/></linearGradient>
+    <radialGradient id="cheek" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#E07E70" stop-opacity=".42"/><stop offset="1" stop-color="#E07E70" stop-opacity="0"/></radialGradient>
+    <radialGradient id="fIris" cx=".45" cy=".4" r=".6"><stop offset="0" stop-color="#A0703E"/><stop offset=".6" stop-color="#5A3418"/><stop offset="1" stop-color="#2A160A"/></radialGradient>
+    <radialGradient id="mIris" cx=".45" cy=".4" r=".6"><stop offset="0" stop-color="#7a4e2c"/><stop offset=".6" stop-color="#3e2210"/><stop offset="1" stop-color="#1a0d05"/></radialGradient>
+    <linearGradient id="lipG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#B9585F"/><stop offset="1" stop-color="#D47C80"/></linearGradient>
+    <linearGradient id="beardG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c120c" stop-opacity=".55"/><stop offset=".35" stop-color="#1c120c" stop-opacity=".92"/><stop offset="1" stop-color="#140c08"/></linearGradient>
     <radialGradient id="skinG" cx=".45" cy=".38" r=".75"><stop offset="0" stop-color="${s1}"/><stop offset="1" stop-color="${s2}"/></radialGradient>
     <pattern id="shmRed" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45) scale(.55)"><rect width="6" height="6" fill="#FAF7F1"/>
       <path d="M0 0h3v3H0z" fill="#B3202C"/><path d="M3 3h1.5v1.5H3z" fill="#B3202C" opacity=".75"/><path d="M1 1h1v1H1z" fill="#FAF7F1"/></pattern>
@@ -61,49 +67,61 @@ const hand = (x, y, flip) => `<g transform="${flip ? `translate(${2 * x} 0) scal
 const metal = m => m === 'silver' ? 'url(#silver)' : m === 'onyx' || m === 'black' ? '#151515' : m === 'pearl' ? '#F3EEE3' : 'url(#gold)';
 
 /* ---------- faces ---------- */
+// Faces are drawn on a 200x240 master grid (face centre 100,112) and mapped onto each figure.
+// Built in layers like a painted portrait: base skin, soft contour shadow, cheek warmth, highlights,
+// almond eyes with iris gradient, brows as filled strokes, sculpted nose, two-tone lips.
 function face(cx, cy, rx, ry, o){
-  const f = o.female, ey = cy - 3, lip = f ? '#C4606A' : '#8C5A4A';
-  const jaw = `M${cx - rx} ${cy - 8} C${cx - rx} ${cy - ry - 4} ${cx + rx} ${cy - ry - 4} ${cx + rx} ${cy - 8} C${cx + rx} ${cy + ry * .5} ${cx + rx * .5} ${cy + ry * .95} ${cx} ${cy + ry} C${cx - rx * .5} ${cy + ry * .95} ${cx - rx} ${cy + ry * .5} ${cx - rx} ${cy - 8} Z`;
-  const jawF = `M${cx - rx} ${cy - 8} C${cx - rx} ${cy - ry - 4} ${cx + rx} ${cy - ry - 4} ${cx + rx} ${cy - 8} C${cx + rx} ${cy + ry * .35} ${cx + rx * .35} ${cy + ry * .95} ${cx} ${cy + ry} C${cx - rx * .35} ${cy + ry * .95} ${cx - rx} ${cy + ry * .35} ${cx - rx} ${cy - 8} Z`;
-  let g = f ? `<path d="${jawF}" fill="url(#skinG)"/><path d="${jawF}" fill="#fff" opacity=".06"/>`
-    : `<path d="${jaw}" fill="url(#skinG)"/><path d="${jaw}" fill="url(#faceSh)"/><ellipse cx="${cx}" cy="${cy - ry * .6}" rx="${rx * .9}" ry="${ry * .28}" fill="#000" opacity=".05"/>`;
-  if (o.eyesOnly) return eyes(cx, ey, f);
-  g += eyes(cx, ey, f)
-    // nose: bridge shadow, tip and nostrils
-    + `<path d="M${cx - 2.5} ${ey + 2} C${cx - 3.5} ${ey + 8} ${cx - 5} ${ey + 13} ${cx - 4} ${ey + 16}" stroke="#000" stroke-opacity="${f ? .07 : .13}" stroke-width="1.3" fill="none"/>
-       <path d="M${cx - 5} ${ey + 16} q2 2 3.5 1 q1.5 1.3 3 0 q1.5 1 3.5 -1" stroke="#000" stroke-opacity="${f ? .16 : .28}" stroke-width="1" fill="none"/><ellipse cx="${cx + 1}" cy="${ey + 13}" rx="2.4" ry="3.5" fill="#fff" opacity=".1"/>`
-    // lips: upper darker, lower lighter, mouth line
-    + (f ? `<path d="M${cx - 8} ${ey + 24} Q${cx - 4} ${ey + 20} ${cx} ${ey + 22} Q${cx + 4} ${ey + 20} ${cx + 8} ${ey + 24} Q${cx} ${ey + 25.4} ${cx - 8} ${ey + 24}Z" fill="#B84E5A"/><path d="M${cx - 7.5} ${ey + 24.2} Q${cx} ${ey + 31} ${cx + 7.5} ${ey + 24.2} Z" fill="#CF6670"/><ellipse cx="${cx + 1.5}" cy="${ey + 26.6}" rx="2.6" ry="1" fill="#fff" opacity=".35"/>`
-       : `<path d="M${cx - 7.5} ${ey + 24} q3.5 -3 7.5 -1.2 q4 -1.8 7.5 1.2 q-7.5 1.6 -15 0z" fill="${lip}"/><path d="M${cx - 7} ${ey + 24.3} q7 4.5 14 0 z" fill="${lip}" opacity=".78"/>`)
-    + `
-       <path d="M${cx - 7.5} ${ey + 24} q7.5 1.6 15 0" stroke="#3a1d16" stroke-opacity=".55" stroke-width=".9" fill="none"/>`
-    + (f ? `<ellipse cx="${cx - 13}" cy="${ey + 13}" rx="5.5" ry="3.2" fill="#E8867A" opacity=".22"/><ellipse cx="${cx + 13}" cy="${ey + 13}" rx="5.5" ry="3.2" fill="#E8867A" opacity=".22"/>
-       <path d="M${cx - 4} ${ey + 23.5} q4 -1 8 0" stroke="#fff" stroke-opacity=".35" stroke-width=".8" fill="none"/>` : '')
-    + `<path d="M${cx - 4} ${cy + ry - 4} q4 2 8 0" stroke="#000" stroke-opacity=".1" fill="none"/>`;
+  const f = !!o.female, kx = rx / 40, ky = ry / 60;
+  const T = `translate(${(cx - 100 * kx).toFixed(2)} ${(cy - 112 * ky).toFixed(2)}) scale(${kx.toFixed(4)} ${ky.toFixed(4)})`;
+  const eye = (m) => { // m = 1 left, -1 right (mirrored around x=100)
+    const X = v => (m === 1 ? v : 200 - v);
+    if (f) return `<path d="M${X(71)} 103 C${X(76)} 96 ${X(88)} 95 ${X(94)} 102 C${X(88)} 106 ${X(77)} 107 ${X(71)} 103Z" fill="#FBF5EE"/>
+      <circle cx="${X(83)}" cy="101.4" r="4.9" fill="url(#fIris)"/><circle cx="${X(83)}" cy="101.4" r="2.1" fill="#0d0705"/>
+      <circle cx="${X(84.8)}" cy="99.6" r="1.3" fill="#fff"/><circle cx="${X(81.4)}" cy="103" r=".6" fill="#fff" opacity=".7"/>
+      <path d="M${X(70)} 103.6 C${X(75)} 95 ${X(88)} 94 ${X(95.5)} 102.4" stroke="#120806" stroke-width="2.3" fill="none" stroke-linecap="round"/>
+      <path d="M${X(70.5)} 103.2 L${X(66.6)} 100.6" stroke="#120806" stroke-width="1.6" stroke-linecap="round"/>
+      ${[74, 79, 84, 89].map((x, i) => `<path d="M${X(x)} ${97.4 - (i === 1 || i === 2 ? 1 : 0)} l${m * -0.6} -2.4" stroke="#120806" stroke-width=".7" stroke-linecap="round" opacity=".75"/>`).join('')}
+      <path d="M${X(72)} 96.6 C${X(78)} 91.6 ${X(88)} 91.6 ${X(93.5)} 96.6" stroke="#9a6a54" stroke-opacity=".38" stroke-width="1.1" fill="none"/>
+      <path d="M${X(73)} 105.6 C${X(79)} 108.2 ${X(87)} 108.2 ${X(93)} 104.2" stroke="#7a4a38" stroke-opacity=".42" stroke-width=".8" fill="none"/>
+      <path d="M${X(67)} 90 C${X(73)} 83.6 ${X(84)} 81.6 ${X(94)} 84.6 C${X(88)} 84.8 ${X(78)} 86 ${X(69.5)} 91.8Z" fill="#2a1810"/>`;
+    return `<path d="M${X(72)} 99 C${X(77)} 94 ${X(87)} 93 ${X(93)} 98 C${X(88)} 102 ${X(78)} 103 ${X(72)} 99Z" fill="#F4ECE4"/>
+      <circle cx="${X(83)}" cy="98" r="4.3" fill="url(#mIris)"/><circle cx="${X(83)}" cy="98" r="1.9" fill="#0a0503"/><circle cx="${X(84.6)}" cy="96.6" r="1.05" fill="#fff"/>
+      <path d="M${X(71)} 99.5 C${X(76)} 93 ${X(87)} 92 ${X(94)} 98" stroke="#120806" stroke-width="1.7" fill="none" stroke-linecap="round"/>
+      <path d="M${X(73)} 93 C${X(79)} 89 ${X(88)} 89 ${X(93)} 93" stroke="#6a3e2c" stroke-opacity=".42" fill="none"/>
+      <path d="M${X(74)} 101.6 C${X(80)} 104.2 ${X(87)} 104.2 ${X(92)} 100.6" stroke="#5a3424" stroke-opacity=".42" stroke-width=".8" fill="none"/>
+      <path d="M${X(67)} 86.4 C${X(75)} 79 ${X(86)} 78 ${X(94.5)} 82 L${X(93.5)} 86.4 C${X(86)} 83.2 ${X(77)} 84.2 ${X(68.5)} 89.6Z" fill="#1c100a"/>`; };
+  const jaw = f ? 'M60 104 C60 66 78 48 100 48 C122 48 140 66 140 104 C140 132 130 154 116 166 C110 171 105 174 100 174 C95 174 90 171 84 166 C70 154 60 132 60 104Z'
+                : 'M62 100 C62 64 80 46 100 46 C120 46 138 64 138 100 C138 130 133 150 121 164 C113 172 106 176 100 176 C94 176 87 172 79 164 C67 150 62 130 62 100Z';
+  if (o.eyesOnly) return `<g transform="${T}"><path d="M64 88 C70 80 130 80 136 88 L136 112 C120 116 80 116 64 112Z" fill="url(#skinG)"/>${eye(1)}${eye(-1)}</g>`;
+  let g = `<path d="${jaw}" fill="url(#skinG)"/><path d="${jaw}" fill="url(#faceContour)"/>
+    <ellipse cx="100" cy="72" rx="26" ry="12" fill="#fff" opacity=".07"/>`;
+  g += f ? `<ellipse cx="75" cy="125" rx="13" ry="8" fill="url(#cheek)"/><ellipse cx="125" cy="125" rx="13" ry="8" fill="url(#cheek)"/>`
+         : `<ellipse cx="76" cy="122" rx="11" ry="7" fill="url(#cheek)" opacity=".5"/><ellipse cx="124" cy="122" rx="11" ry="7" fill="url(#cheek)" opacity=".5"/>`;
+  g += eye(1) + eye(-1);
+  // nose: side shadow, bridge highlight, tip and soft nostrils
+  g += `<path d="M95.5 106 C94.6 116 93.4 122 94.4 127" stroke="#8a5240" stroke-opacity="${f ? .2 : .26}" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+    <path d="M101.2 104 C102.2 114 102.4 120 101.4 125" stroke="#fff" stroke-opacity=".26" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+    <ellipse cx="100.6" cy="127.4" rx="3.2" ry="2.2" fill="#fff" opacity=".12"/>
+    <path d="M${f ? 93.4 : 91} 129 C96 ${f ? 132.4 : 133.4} 104 ${f ? 132.4 : 133.4} ${f ? 106.6 : 109} 129" stroke="#7a4434" stroke-opacity="${f ? .4 : .55}" stroke-width="${f ? 1 : 1.3}" fill="none" stroke-linecap="round"/>
+    <ellipse cx="96" cy="130.4" rx="1.7" ry="1" fill="#5a2e20" opacity=".45"/><ellipse cx="104" cy="130.4" rx="1.7" ry="1" fill="#5a2e20" opacity=".45"/>`;
+  if (f) g += `<path d="M87.6 145 C91.6 140.6 96 139.6 100 141.8 C104 139.6 108.4 140.6 112.4 145 C106 146.2 94 146.2 87.6 145Z" fill="#B24E58"/>
+      <path d="M87.6 145 C93.6 153.4 106.4 153.4 112.4 145 C106 146.6 94 146.6 87.6 145Z" fill="url(#lipG)"/>
+      <path d="M87.6 145 C94 146.5 106 146.5 112.4 145" stroke="#6e2a2e" stroke-width=".9" fill="none" stroke-linecap="round"/>
+      <ellipse cx="102.4" cy="148.8" rx="4.2" ry="1.3" fill="#fff" opacity=".38"/><path d="M97 141.4 Q100 143 103 141.4" stroke="#fff" stroke-opacity=".25" fill="none"/>
+      <path d="M94 162 Q100 165 106 162" stroke="#7a4a38" stroke-opacity=".18" fill="none"/>`;
+  else g += `<path d="M90 146 C95 143 105 143 110 146 C105 147.6 95 147.6 90 146Z" fill="#94584a"/><path d="M91 146.4 C96 151.2 104 151.2 109 146.4Z" fill="#a8685a"/>
+      <path d="M90 146 C95 147.4 105 147.4 110 146" stroke="#4a2418" stroke-opacity=".6" stroke-width=".9" fill="none"/>`;
   if (!f && o.beard && o.beard !== 'none') {
-    const b = '#22160F';
-    if (o.beard === 'full') g += `<path d="M${cx - rx + 1} ${cy - 2} C${cx - rx + 2} ${cy + ry * .6} ${cx - 12} ${cy + ry + 6} ${cx} ${cy + ry + 7} C${cx + 12} ${cy + ry + 6} ${cx + rx - 2} ${cy + ry * .6} ${cx + rx - 1} ${cy - 2} C${cx + rx - 5} ${cy + 10} ${cx + 12} ${ey + 20} ${cx} ${ey + 28} C${cx - 12} ${ey + 20} ${cx - rx + 5} ${cy + 10} ${cx - rx + 1} ${cy - 2} Z" fill="${b}" opacity=".9"/>`;
-    if (o.beard === 'goatee') g += `<path d="M${cx - 9} ${ey + 27} C${cx - 9} ${ey + 34} ${cx - 5} ${cy + ry + 3} ${cx} ${cy + ry + 4} C${cx + 5} ${cy + ry + 3} ${cx + 9} ${ey + 34} ${cx + 9} ${ey + 27} C${cx + 4} ${ey + 30} ${cx - 4} ${ey + 30} ${cx - 9} ${ey + 27} Z" fill="${b}" opacity=".9"/>`;
-    g += `<path d="M${cx - 12} ${ey + 22} C${cx - 8} ${ey + 18} ${cx - 3} ${ey + 19.5} ${cx} ${ey + 20.5} C${cx + 3} ${ey + 19.5} ${cx + 8} ${ey + 18} ${cx + 12} ${ey + 22} C${cx + 6} ${ey + 21} ${cx + 2} ${ey + 22.4} ${cx} ${ey + 22.6} C${cx - 2} ${ey + 22.4} ${cx - 6} ${ey + 21} ${cx - 12} ${ey + 22} Z" fill="${b}"/>`;
+    if (o.beard === 'full') g += `<path d="M63 108 C63 140 76 168 100 180 C124 168 137 140 137 108 C133 126 127 140 119 147 C111 141 106 140 100 142 C94 140 89 141 81 147 C73 140 67 126 63 108Z" fill="url(#beardG)"/>
+        <path d="M70 128 C74 146 86 162 100 168 C114 162 126 146 130 128" stroke="#000" stroke-opacity=".18" fill="none"/>`;
+    if (o.beard === 'goatee') g += `<path d="M86 151 C86 163 92 174 100 176 C108 174 114 163 114 151 C109 156 104 157 100 157 C96 157 91 156 86 151Z" fill="url(#beardG)"/>
+`;
+    g += `<path d="M90 146 C95 143 105 143 110 146 C105 147.6 95 147.6 90 146Z" fill="#94584a"/><path d="M91 146.4 C96 151.2 104 151.2 109 146.4Z" fill="#a8685a"/>`;
+    g += `<path d="M85.6 138.4 C91.6 133.4 97.6 134.4 100 136.4 C102.4 134.4 108.4 133.4 114.4 138.4 C108.4 137.4 104 138.4 100 140.2 C96 138.4 91.6 137.4 85.6 138.4Z" fill="#160d08"/>`;
   }
-  return g;
+  return `<g transform="${T}">${g}</g>`;
 }
-function eyes(cx, ey, f){
-  return [-1, 1].map(s => { const x = cx + s * 10.5;
-    if (f) return `<path d="M${x - 7} ${ey + .6} Q${x} ${ey - 6.5} ${x + 7} ${ey + .2} Q${x} ${ey + 4.6} ${x - 7} ${ey + .6}Z" fill="#FBF6F0"/>
-      <circle cx="${x + .2}" cy="${ey - .5}" r="3.4" fill="#6B4026"/><circle cx="${x + .2}" cy="${ey - .5}" r="2.2" fill="#3A2214"/><circle cx="${x + .2}" cy="${ey - .5}" r="1.2" fill="#0d0705"/>
-      <circle cx="${x + 1.4}" cy="${ey - 1.8}" r="1" fill="#fff"/><circle cx="${x - 1}" cy="${ey + .8}" r=".5" fill="#fff" opacity=".7"/>
-      <path d="M${x - 7.5} ${ey + .8} Q${x} ${ey - 7.4} ${x + 7.5} ${ey + .2}" stroke="#120a08" stroke-width="1.9" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-      ${[-4, 0, 4].map(d => `<path d="M${x + d + s * 1.5} ${ey - 4.2 + Math.abs(d) * .3} l${s * 1.2} -1.8" stroke="#120a08" stroke-width=".7" stroke-linecap="round" opacity=".8"/>`).join('')}
-      <path d="M${x - 6} ${ey + 3.4} Q${x} ${ey + 5.6} ${x + 6} ${ey + 3}" stroke="#8a5a48" stroke-opacity=".4" fill="none"/>
-      <path d="M${x - 6} ${ey - 2.5} Q${x} ${ey - 6.2} ${x + 6.5} ${ey - 2.4}" stroke="#B07A6A" stroke-opacity=".25" stroke-width="2.5" fill="none"/>
-      <path d="M${x - s * 8} ${ey - 7} Q${x - s * 1} ${ey - 12.5} ${x + s * 8} ${ey - 9}" stroke="#2a1a12" stroke-width="2" fill="none" stroke-linecap="round"/>`;
-    return `<path d="M${x - 6} ${ey} q6 -4.6 12 0 q-6 3.6 -12 0z" fill="#F3ECE4"/>
-      <circle cx="${x + .4}" cy="${ey - .3}" r="2.7" fill="#4A2E1E"/><circle cx="${x + .4}" cy="${ey - .3}" r="1.4" fill="#120a06"/><circle cx="${x + 1.3}" cy="${ey - 1.2}" r=".7" fill="#fff"/>
-      <path d="M${x - 6.5} ${ey + .3} q6.5 -5.6 13 0" stroke="#1a100b" stroke-width="1.3" fill="none" stroke-linecap="round"/>
-      <path d="M${x - 5} ${ey + 2.6} q5 2 10 0" stroke="#000" stroke-opacity=".12" fill="none"/>
-      <path d="M${x - s * 7} ${ey - 6.5} Q${x} ${ey - 10} ${x + s * 7} ${ey - 7}" stroke="${HAIR}" stroke-width="2.6" fill="none" stroke-linecap="round"/>`; }).join('');
-}
+function eyes(cx, ey, f){ return face(cx, ey + 3, 26, 34, {female: f, eyesOnly: true}); }
 
 /* ---------- men ---------- */
 function shoesMen(o){
@@ -126,11 +144,11 @@ function thobeBody(o){
   const c = o.thobe, body = 'M142 196 C170 184 230 184 258 196 L268 430 L278 708 L122 708 L132 430 Z';
   const slL = 'M142 198 C124 202 116 214 112 240 L96 442 L132 448 L146 270 Z', slR = 'M258 198 C276 202 284 214 288 240 L304 442 L268 448 L254 270 Z';
   let g = `<path d="${slL}" fill="${c}"/><path d="${slR}" fill="${c}"/>${shade(slL)}${shade(slR)}
-    <path d="${body}" fill="${c}"/>${shade(body)}${fold(172, 330, 162, 702)}${fold(228, 330, 238, 702)}${fold(200, 430, 200, 704, .07)}`;
+    <path d="${body}" fill="${c}"/>${shade(body)}${fold(172, 330, 162, 702, .05)}${fold(228, 330, 238, 702, .05)}`;
   g += `<path d="M180 166 Q200 174 220 166 L222 184 Q200 192 178 184 Z" fill="${c}" stroke="#000" stroke-opacity=".22"/><path d="M180 172 Q200 180 220 172" stroke="#000" stroke-opacity=".12" fill="none"/>
     <path d="M178 184 Q200 194 222 184 L224 190 Q200 200 176 190 Z" fill="#000" opacity=".06"/><path d="M200 192 V306" stroke="#000" stroke-opacity=".22" stroke-width="1.5"/>
     <path d="M226 236 h24 v26 q-12 4 -24 0 z" fill="none" stroke="#000" stroke-opacity=".12"/>
-    ${[160, 240].map(x => `<path d="M${x} 300 C${x + (x < 200 ? -2 : 2)} 420 ${x + (x < 200 ? -6 : 6)} 560 ${x + (x < 200 ? -10 : 10)} 700" stroke="#fff" stroke-opacity=".35" stroke-width="3" fill="none"/>`).join('')}`;
+`;
   if (o.thobeCut === 'collar') g += `<path d="M193 192 h14 V306 h-14z" fill="#000" opacity=".04"/>${[214, 240, 266, 292].map(y => `<circle cx="200" cy="${y}" r="2.6" fill="#fff" stroke="#000" stroke-opacity=".3"/>`).join('')}`;
   else if (o.thobeCut === 'zip') g += `<path d="M197 192 V306" stroke="url(#silver)" stroke-width="2.5"/><rect x="195" y="300" width="10" height="7" rx="2" fill="url(#silver)"/>`;
   else g += `<path d="M188 192 v114 h24 v-114" fill="none" stroke="#000" stroke-opacity=".14"/>`;
@@ -181,7 +199,7 @@ function bishtLayer(o){
     <path d="M253 534 l-2 14 M256 535 v15 M259 534 l2 14" stroke="${zc}" stroke-width="1.6"/></g>`;
 }
 function headMen(o){
-  const fc = face(200, 124, 28, 36, {female: false, beard: o.beard});
+  const fc = face(200, 125, 30.5, 36, {female: false, beard: o.beard});
   const neck = `<rect x="189" y="150" width="22" height="30" fill="url(#skinG)"/><rect x="189" y="150" width="22" height="14" fill="#000" opacity=".15"/>`;
   const f = {red: 'url(#shmRed)', fringe: 'url(#shmRed)', white: 'url(#shmWhite)', winter: '#EDE6D6'}[o.head] || 'url(#shmRed)';
   const P = d => `<path d="${d}" fill="${f}"/><path d="${d}" fill="url(#clothSh)"/>`;
@@ -294,13 +312,14 @@ function faceCover(o, col){
   const under = `M168 150 C172 172 186 184 200 186 C214 184 228 172 232 150 L234 176 C224 194 212 200 200 200 C188 200 176 194 166 176 Z`;
   if (o.cover === 'hijab') return face(200, 124, 27, 35, F) + `<path d="M170 118 C172 92 186 82 200 81 C214 82 228 92 230 118 C218 106 208 102 200 102 C192 102 182 106 170 118 Z" fill="${col}"/>
     <path d="M170 118 C168 132 168 142 168 150 M230 118 C232 132 232 142 232 150" stroke="${col}" stroke-width="6" fill="none"/><path d="${under}" fill="${col}"/>`;
-  if (o.cover === 'hairline') return face(200, 124, 26, 34, F)
-    // the scarf sits further back: dark hair is parted in the middle and shows over the forehead and down the sides of the face
-    + `<path d="M170 132 C166 104 178 84 200 82 C222 84 234 104 230 132 C228 120 222 108 212 102 C208 100 203 100 200 103 C197 100 192 100 188 102 C178 108 172 120 170 132 Z" fill="#4A2C1A"/>
-       <path d="M200 103 C196 96 190 92 182 92 M200 103 C204 96 210 92 218 92" stroke="#7a4e30" stroke-width="1.4" fill="none"/>
-       <path d="M170 132 C168 146 170 158 174 168 L178 166 C174 154 173 142 174 130 Z M230 132 C232 146 230 158 226 168 L222 166 C226 154 227 142 226 130 Z" fill="#4A2C1A"/>
-       <path d="M164 100 C168 74 184 62 200 61 C216 62 232 74 236 100 C226 88 214 82 200 82 C186 82 174 88 164 100 Z" fill="${col}"/>
-       <path d="M164 100 C160 120 162 148 166 176 L174 172 C170 148 168 124 170 104 Z M236 100 C240 120 238 148 234 176 L226 172 C230 148 232 124 230 104 Z" fill="${col}"/><path d="${under}" fill="${col}"/>`;
+  if (o.cover === 'hairline') return face(200, 124, 27, 35, F)
+    // an ordinary wrapped hijab set just a little back: only a soft band of the front hair shows, side-swept from a parting
+    + `<path d="M171 121 C173 104 186 96.5 200 96.5 C214 96.5 227 104 229 121 C222 110 212 105.5 200 106.5 C192 105.5 182 108 176 114 C174 116 172.5 118.5 171 121 Z" fill="#3B2316"/>
+       <path d="M194 97.5 C188 101 181 105 176 113 M197 97.5 C192 102 186 106 180 112 M203 97.5 C210 101 218 105 224 113" stroke="#5e3a24" stroke-width="1" fill="none" stroke-linecap="round" opacity=".9"/>
+       <path d="M196 97 C190 103 184 107 176 114" stroke="#7a4e30" stroke-opacity=".6" stroke-width=".7" fill="none"/>
+       <path d="M170 118 C172 90 186 79 200 78 C214 79 228 90 230 118 C227 104 216 96 200 96 C184 96 173 104 170 118 Z" fill="${col}"/>
+       <path d="M174 100 C182 88 218 88 226 100" stroke="#fff" stroke-opacity=".07" stroke-width="1.4" fill="none"/>
+       <path d="M170 118 C168 132 168 142 168 150 M230 118 C232 132 232 142 232 150" stroke="${col}" stroke-width="6" fill="none"/><path d="${under}" fill="${col}"/>`;
   if (o.cover === 'niqab') return face(200, 124, 26, 34, {female: true, eyesOnly: true}).replace('', `<path d="M174 108 C174 98 186 92 200 92 C214 92 226 98 226 108 L226 128 L174 128 Z" fill="url(#skinG)"/>`) +
     `<path d="M168 112 C170 88 184 78 200 77 C216 78 230 88 232 112 C220 106 210 105 200 105 C190 105 180 106 168 112 Z" fill="${col}"/>
      <path d="M168 128 Q200 122 232 128 L240 214 Q220 244 200 248 Q180 244 160 214 Z" fill="${col}"/><path d="M168 128 Q200 122 232 128 L240 214 Q220 244 200 248 Q180 244 160 214 Z" fill="url(#shadeH)"/>
@@ -352,47 +371,56 @@ function folkSVG(o){
   const m = o.main, e = o.embroidery;
   let g = ground + [180, 220].map(x => `<path d="M${x - 14} 724 q14 -10 28 0 v6 h-28z" fill="#5A3A22"/>`).join('');
   let wr, beltY, beltX, beltW;
-  if (o.dress === 'nashal') {
-    const under = 'M158 196 Q200 188 242 196 L254 420 L266 714 L134 714 L146 420 Z';
-    const over = 'M166 190 Q200 184 234 190 C262 196 300 212 330 236 L338 560 C320 572 296 574 280 566 L292 716 L108 716 L120 566 C104 574 80 572 62 560 L70 236 C100 212 138 196 166 190 Z';
-    g += `<path d="${under}" fill="${m}"/>${shade(under)}
-      <path d="${over}" fill="${m}" opacity=".5"/><path d="${over}" fill="url(#sheer)"/><path d="${over}" fill="none" stroke="${e}" stroke-width="2.5"/>
-      <path d="M70 236 L62 560 C80 572 104 574 120 566 M330 236 L338 560 C320 572 296 574 280 566" stroke="${e}" stroke-width="6" fill="none"/>
-      <path d="M120 566 L130 420 M280 566 L270 420" stroke="#000" stroke-opacity=".12" stroke-width="2" fill="none"/>
-      <path d="M168 192 L172 360 L228 360 L232 192 Q200 200 168 192 Z" fill="${e}" opacity=".85"/>
-      ${Array.from({length: 7}, (_, r) => Array.from({length: 5}, (_, c) => `<path d="M${177 + c * 11.5} ${206 + r * 21} l4 6 l-4 6 l-4 -6z" fill="#fff" opacity=".45"/>`).join('')).join('')}
-      <path d="M200 194 V360" stroke="#fff" stroke-opacity=".35" stroke-width="1.5"/>
-      ${Array.from({length: 18}, (_, k) => `<circle cx="${92 + k * 12}" cy="${704 - Math.abs(k - 8.5) * .4}" r="2.4" fill="${e}"/>`).join('')}`;
-    wr = [[150, 540], [250, 540]]; beltY = 404; beltX = 150; beltW = 100;
-  } else if (o.dress === 'asiri') {
-    const body = 'M150 196 Q200 184 250 196 L266 420 L286 718 L114 718 L134 420 Z';
-    const pal = ['#C8323C', '#E8B33A', '#2F7A4F', '#E07A2A'];
-    g += `<path d="M150 198 L122 210 L96 450 L130 456 L152 262 Z M250 198 L278 210 L304 450 L270 456 L248 262 Z" fill="${m}"/>
+  const R = (n, f) => Array.from({length: n}, (_, i) => f(i)).join('');
+  if (o.dress === 'nashal') { // Eastern: sheer, very wide nashal over a cream daraa, gold embroidery everywhere
+    const daraa = 'M156 196 Q200 186 244 196 L258 430 L270 716 L130 716 L142 430 Z';
+    g += `<path d="M156 198 L128 214 L112 452 L140 458 L156 268 Z M244 198 L272 214 L288 452 L260 458 L244 268 Z" fill="#EFE3C8"/>
+      <path d="${daraa}" fill="#EFE3C8"/>${shade(daraa)}
+      ${R(6, i => `<path d="M${150 + i * 20} 300 q4 8 0 16 q-4 8 0 16" stroke="${e}" stroke-opacity=".55" stroke-width="1.4" fill="none"/>`)}`;
+    const over = 'M170 186 Q200 178 230 186 C280 200 330 228 352 262 L356 600 C330 640 300 690 292 724 L108 724 C100 690 70 640 44 600 L48 262 C70 228 120 200 170 186 Z';
+    g += `<path d="${over}" fill="${m}" opacity=".62"/><path d="${over}" fill="url(#sheer)"/>
+      <path d="M48 262 L44 600 C70 640 100 690 108 724 M352 262 L356 600 C330 640 300 690 292 724" stroke="${e}" stroke-width="3" fill="none"/>
+      <path d="M176 196 L172 720 M224 196 L228 720" stroke="${e}" stroke-width="2.2"/>
+      ${R(34, i => `<path d="M${176 + (i % 2 ? 0 : 3)} ${206 + i * 15} h48" stroke="${e}" stroke-width="${i % 2 ? 1.2 : 2.4}" stroke-opacity=".85"/>`)}
+      ${R(17, i => `<path d="M200 ${214 + i * 30} l6 8 l-6 8 l-6 -8z" fill="${e}"/>`)}
+      ${R(22, i => { const x = 70 + (i * 53) % 260, y = 290 + ((i * 97) % 400); return (x > 165 && x < 235) ? '' : `<path d="M${x} ${y} c4 -6 10 -6 12 0 c-4 4 -8 4 -12 0z M${x + 6} ${y} v8" stroke="${e}" stroke-width="1.3" fill="none" opacity=".9"/>`; })}
+      <path d="M108 718 Q200 730 292 718" stroke="${e}" stroke-width="4" fill="none"/>`;
+    wr = [[136, 470], [264, 470]]; beltY = 410; beltX = 156; beltW = 88;
+  } else if (o.dress === 'asiri') { // Southern: dark mujannab with vertical gold lines, embroidered chest, colored cuffs, silver belt
+    const body = 'M150 196 Q200 184 250 196 L262 420 L288 720 L112 720 L138 420 Z';
+    const pal = ['#C8323C', '#E8B33A', '#2F7A4F', '#3B6FB6'];
+    g += `<path d="M150 198 L124 212 L104 456 L136 462 L152 262 Z M250 198 L276 212 L296 456 L264 462 L248 262 Z" fill="${m}"/>
       <path d="${body}" fill="${m}"/>${shade(body)}
-      <path d="M166 196 H234 V330 H166 Z" fill="#000" opacity=".15"/>
-      ${Array.from({length: 6}, (_, r) => Array.from({length: 6}, (_, c) => `<rect x="${170 + c * 10.5}" y="${202 + r * 21}" width="8" height="8" transform="rotate(45 ${174 + c * 10.5} ${206 + r * 21})" fill="${pal[(r + c) % 4]}"/>`).join('')).join('')}
-      <path d="M166 196 H234 V330 H166 Z" fill="none" stroke="${e}" stroke-width="3"/>
-      ${[0, 1, 2].map(k => `<path d="M${114 + k * 1} ${690 - k * 12} H${286 - k * 1}" stroke="${pal[k]}" stroke-width="5"/>`).join('')}
-      ${Array.from({length: 9}, (_, k) => `<path d="M${122 + k * 18} 664 l9 -12 l9 12z" fill="${pal[k % 4]}"/>`).join('')}
-      <path d="M98 432 l32 6 M100 444 l30 6" stroke="${pal[1]}" stroke-width="4"/><path d="M302 432 l-32 6 M300 444 l-30 6" stroke="${pal[0]}" stroke-width="4"/>`;
-    wr = [[112, 468], [288, 468]]; beltY = 400; beltX = 134; beltW = 132;
-  } else if (o.dress === 'zaboun') {
-    const body = 'M152 196 Q200 184 248 196 L262 420 L276 718 L124 718 L138 420 Z';
-    g += `<path d="M150 198 L124 210 L102 452 L134 458 L152 262 Z M250 198 L276 210 L298 452 L266 458 L248 262 Z" fill="${m}"/>
+      ${R(9, i => { const x = 128 + i * 18; return `<path d="M${200 + (x - 200) * .6} 330 L${x} 718" stroke="${e}" stroke-width="1.6" stroke-opacity=".9"/>`; })}
+      <path d="M176 196 h48 v118 l-24 18 l-24 -18 z" fill="#1a1012"/>
+      ${R(5, r => R(4, c => `<rect x="${180 + c * 10.5}" y="${204 + r * 20}" width="8" height="12" fill="${pal[(r + c) % 4]}"/>`))}
+      <path d="M176 196 h48 v118 l-24 18 l-24 -18 z" fill="none" stroke="${e}" stroke-width="2.5"/>
+      ${R(4, k => `<path d="M${104 + k} ${430 + k * 7} l${32 - k * 1.5} 5 M${296 - k} ${430 + k * 7} l${-32 + k * 1.5} 5" stroke="${pal[k]}" stroke-width="5"/>`)}
+      ${R(3, k => `<path d="M${114 + k * 2} ${700 - k * 8} H${286 - k * 2}" stroke="${pal[k]}" stroke-width="3"/>`)}`;
+    wr = [[118, 476], [282, 476]]; beltY = 392; beltX = 138; beltW = 124;
+  } else if (o.dress === 'zaboun') { // Western: zaboun under a flowing sheer white mahrama scattered with gold
+    const body = 'M152 196 Q200 184 248 196 L262 420 L280 718 L120 718 L138 420 Z';
+    g += `<path d="M150 198 L124 212 L104 452 L136 458 L152 262 Z M250 198 L276 212 L296 452 L264 458 L248 262 Z" fill="${m}"/>
       <path d="${body}" fill="${m}"/>${shade(body)}
-      <path d="M200 192 L176 270 L176 718 M200 192 L224 270 L224 718" stroke="${e}" stroke-width="7" fill="none"/>
-      <path d="M176 270 L200 330 L224 270" fill="#F3EBDD"/>${[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(k => `<circle cx="200" cy="${350 + k * 36}" r="4" fill="${e}"/>`).join('')}
-      <path d="M102 444 L134 450 M298 444 L266 450" stroke="${e}" stroke-width="9"/><path d="M124 710 H276" stroke="${e}" stroke-width="8"/>`;
+      <path d="M200 192 L178 268 L178 718 M200 192 L222 268 L222 718" stroke="${e}" stroke-width="6" fill="none"/>
+      ${R(10, k => `<circle cx="200" cy="${350 + k * 36}" r="3.6" fill="${e}"/>`)}
+      <path d="M104 444 L136 450 M296 444 L264 450" stroke="${e}" stroke-width="8"/>`;
+    const veil = 'M200 70 C150 70 132 110 128 170 C110 260 70 420 52 600 C46 660 40 700 36 730 L364 730 C360 700 354 660 348 600 C330 420 290 260 272 170 C268 110 250 70 200 70 Z';
+    g += `<path d="${veil}" fill="#FFFFFF" opacity=".6"/><path d="${veil}" fill="url(#sheer)"/>
+      <path d="M36 730 C46 660 70 420 128 170 M364 730 C354 660 330 420 272 170" stroke="${e}" stroke-width="1.8" fill="none" opacity=".9"/>
+      ${R(34, i => { const rx = Math.abs(Math.sin(i * 12.9898) * 43758.5453) % 1, ry = Math.abs(Math.sin(i * 78.233) * 12345.678) % 1; const y = 230 + ry * 480, half = 50 + (y - 170) * .24, x = 200 + (rx * 2 - 1) * half; return `<path d="M${x.toFixed(1)} ${y.toFixed(1)} l4 -6 l4 6 l-4 6z" fill="${e}"/><circle cx="${(x + 10).toFixed(1)}" cy="${(y + 8).toFixed(1)}" r="1.6" fill="${e}"/>`; })}`;
     wr = [[118, 470], [282, 470]]; beltY = 392; beltX = 138; beltW = 124;
-  } else { // northern / desert embroidered "thob" (wide sleeves, cross-stitch chest panel)
-    const body = 'M148 196 Q200 184 252 196 L270 420 L290 718 L110 718 L130 420 Z';
-    g += `<path d="M148 198 L80 260 L96 300 L150 262 Z M252 198 L320 260 L304 300 L250 262 Z" fill="${m}"/>
-      <path d="M150 236 L110 470 L150 470 L160 300 Z M250 236 L290 470 L250 470 L240 300 Z" fill="${m}"/>
+  } else { // Northern: black muhawthal with long pointed bell sleeves, red cuffs, embroidered chest and colored hem bands
+    const body = 'M148 196 Q200 184 252 196 C268 260 274 330 272 420 L296 716 L104 716 L128 420 C126 330 132 260 148 196 Z';
+    g += `<path d="M150 200 C120 230 96 330 80 430 L62 560 L104 500 L140 470 L156 280 Z M250 200 C280 230 304 330 320 430 L338 560 L296 500 L260 470 L244 280 Z" fill="${m}"/>
+      <path d="M80 430 L62 560 L104 500 M320 430 L338 560 L296 500" stroke="${e}" stroke-width="1.6" fill="none" opacity=".8"/>
       <path d="${body}" fill="${m}"/>${shade(body)}
-      <path d="M172 190 h56 v120 h-56z" fill="${e}" opacity=".25"/>
-      ${Array.from({length: 24}, (_, i) => `<path d="M${176 + (i % 6) * 9} ${196 + Math.floor(i / 6) * 26} l4 6 l4 -6 l-4 -6z" fill="${e}"/>`).join('')}
-      ${Array.from({length: 9}, (_, i) => `<path d="M${118 + i * 20} 700 l10 -14 l10 14z" fill="${e}"/>`).join('')}<path d="M110 712 H290" stroke="${e}" stroke-width="5"/>`;
-    wr = [[130, 486], [270, 486]]; beltY = 400; beltX = 132; beltW = 136;
+      <path d="M186 214 L214 214 L200 250 Z" fill="${e}"/><path d="M190 218 L210 218 L200 242 Z" fill="#C8323C"/>
+      ${R(5, k => `<circle cx="${188 + k * 6}" cy="258" r="1.8" fill="${e}"/>`)}
+      <path d="M106 672 H294" stroke="#2B4FA8" stroke-width="10"/><path d="M104 686 H296" stroke="#C8323C" stroke-width="5"/><path d="M104 698 H296" stroke="#2B4FA8" stroke-width="7"/><path d="M104 710 H296" stroke="${e}" stroke-width="3"/>
+      ${R(16, i => `<path d="M${110 + i * 12} 662 l6 -8 l6 8z" fill="${e}" opacity=".9"/>`)}`;
+    wr = [[132, 486], [268, 486]]; beltY = 400; beltX = 132; beltW = 136;
+    g += `<path d="M122 478 l22 0 l-2 12 l-20 0z M278 478 l-22 0 l2 12 l20 0z" fill="#C8323C"/>`;
   }
   g += hand(wr[0][0], wr[0][1]) + hand(wr[1][0], wr[1][1], true);
   if (o.rings === 'yes') g += wr.map(([x, y]) => `<rect x="${x - 6}" y="${y + 8}" width="5" height="3" rx="1" fill="url(#gold)"/><rect x="${x + 1}" y="${y + 11}" width="5" height="3" rx="1" fill="url(#gold)"/>`).join('');
@@ -412,15 +440,22 @@ function folkSVG(o){
     ${[0, 1, 2, 3, 4].map(k => `<path d="M${191 + k * 4.5} 90 v4" stroke="url(#gold)" stroke-width="1.2"/><circle cx="${191 + k * 4.5}" cy="95.5" r="1.4" fill="url(#gold)"/>`).join('')}`;
   // earrings (tarachi) hang below the head cloth
   g += `<path d="M172 150 v18 M228 150 v18" stroke="url(#gold)" stroke-width="1.5"/><path d="M168 168 h8 l-4 12z M224 168 h8 l-4 12z" fill="url(#gold)"/>`;
-  if (o.belt !== 'none') { const bm = o.belt === 'silver' ? 'url(#silver)' : 'url(#gold)';
+  if (o.belt !== 'none') { const bm = 'url(#gold)';
     g += `<rect x="${beltX}" y="${beltY}" width="${beltW}" height="16" rx="4" fill="${bm}" stroke="#7a5a20" stroke-opacity=".7"/>
       ${Array.from({length: 6}, (_, k) => `<circle cx="${beltX + 10 + k * (beltW - 20) / 5}" cy="${beltY + 8}" r="3.4" fill="#C8323C"/>`).join('')}
       ${Array.from({length: 10}, (_, k) => `<path d="M${beltX + 6 + k * (beltW - 12) / 9} ${beltY + 16} v8" stroke="${bm}" stroke-width="1.6"/><circle cx="${beltX + 6 + k * (beltW - 12) / 9}" cy="${beltY + 26}" r="2" fill="${bm}"/>`).join('')}`; }
   if (o.necklace === 'murtaisha') g += `<path d="M176 192 Q200 236 224 192" stroke="url(#gold)" stroke-width="4" fill="none"/>${[0, 1, 2, 3, 4, 5, 6].map(k => { const t = k / 6, x = 178 + t * 44, y = 194 + Math.sin(t * Math.PI) * 38;
     return `<path d="M${x} ${y} v12" stroke="url(#gold)" stroke-width="2"/><circle cx="${x}" cy="${y + 15}" r="3.4" fill="url(#gold)"/>`; }).join('')}<circle cx="200" cy="246" r="8" fill="url(#gold)" stroke="#8a6a2a"/><circle cx="200" cy="246" r="3" fill="#C8323C"/>`;
-  if (o.necklace === 'kardan') g += `<path d="M178 180 Q200 200 222 180 L224 194 Q200 216 176 194 Z" fill="url(#gold)" stroke="#8a6a2a"/>${[0, 1, 2, 3, 4].map(k => `<circle cx="${184 + k * 8}" cy="${194 + Math.sin(k / 4 * Math.PI) * 8}" r="2.6" fill="#2F7A4F"/>`).join('')}
-    ${[0, 1, 2, 3, 4, 5, 6].map(k => `<path d="M${180 + k * 6.7} ${198 + Math.sin(k / 6 * Math.PI) * 12} v10" stroke="url(#gold)" stroke-width="1.6"/>`).join('')}`;
-  if (o.necklace === 'long') g += `<path d="M178 186 Q200 300 222 186" stroke="url(#gold)" stroke-width="2.5" fill="none"/><path d="M190 290 h20 l-10 24z" fill="url(#gold)" stroke="#8a6a2a"/><circle cx="200" cy="298" r="3" fill="#C8323C"/>`;
+  if (o.necklace === 'kursi') { // Kursi Jaber: a collar of hinged gold plaques with hanging drops
+    g += `<path d="M174 184 Q200 214 226 184" stroke="url(#gold)" stroke-width="3" fill="none"/>`;
+    for (let k = 0; k < 7; k++) { const t = k / 6, x = 176 + t * 48, y = 190 + Math.sin(t * Math.PI) * 22, w = k === 3 ? 13 : 9, h = k === 3 ? 16 : 12;
+      g += `<rect x="${x - w / 2}" y="${y}" width="${w}" height="${h}" rx="1.5" fill="url(#gold)" stroke="#8a6a2a" stroke-width=".8"/><circle cx="${x}" cy="${y + h / 2}" r="${k === 3 ? 3 : 1.8}" fill="${k % 2 ? '#2F7A4F' : '#C8323C'}"/>`
+        + [-.3, 0, .3].map(d => `<path d="M${x + d * w} ${y + h} v7" stroke="url(#gold)" stroke-width="1.2"/><circle cx="${x + d * w}" cy="${y + h + 8.5}" r="1.6" fill="url(#gold)"/>`).join(''); } }
+  if (o.necklace === 'mariya') { // Mariya: layered gold chains with a large central disc and side coins
+    g += [0, 1, 2].map(r => `<path d="M${177 - r * 2} ${186 + r * 2} Q200 ${232 + r * 16} ${223 + r * 2} ${186 + r * 2}" stroke="url(#gold)" stroke-width="2" fill="none"/>`).join('')
+      + [0.22, 0.4, 0.6, 0.78].map(t => { const x = 175 + t * 50, y = 190 + Math.sin(t * Math.PI) * 58; return `<circle cx="${x}" cy="${y}" r="4.2" fill="url(#gold)" stroke="#8a6a2a" stroke-width=".7"/>`; }).join('')
+      + `<circle cx="200" cy="262" r="12" fill="url(#gold)" stroke="#8a6a2a"/><circle cx="200" cy="262" r="7" fill="none" stroke="#8a6a2a" stroke-width=".8"/><circle cx="200" cy="262" r="3" fill="#C8323C"/>`
+      + [-8, 0, 8].map(d => `<path d="M${200 + d} 274 v8" stroke="url(#gold)" stroke-width="1.3"/><circle cx="${200 + d}" cy="284" r="2" fill="url(#gold)"/>`).join(''); }
   // bangles (ghawayesh)
   if (o.bangles === 'many' || o.bangles === 'few' || o.bangles === 'rope') { const n = o.bangles === 'many' ? 6 : o.bangles === 'rope' ? 3 : 2;
     wr.forEach(([x, y]) => { for (let k = 0; k < n; k++) g += `<ellipse cx="${x}" cy="${y - 6 - k * 5}" rx="14" ry="4" fill="none" stroke="url(#gold)" stroke-width="${o.bangles === 'rope' ? 4.5 : 3}" ${o.bangles === 'rope' ? 'stroke-dasharray="3 2"' : ''}/>`; }); }
@@ -432,7 +467,7 @@ function folkSVG(o){
 /* ---------- regional men's dress ---------- */
 function regionSVG(o){
   const R = o.region, base = {thobe: o.thobe, thobeCut: R === 'hijaz' ? 'hidden' : 'collar', pen: 'none', cuff: 'none', watch: 'none', misbaha: R === 'east' ? 'amber' : 'none'};
-  const neck = `<rect x="188" y="148" width="24" height="30" fill="url(#skinG)"/>`, fc = face(200, 122, 29, 37, {beard: o.beard});
+  const neck = `<rect x="188" y="148" width="24" height="30" fill="url(#skinG)"/>`, fc = face(200, 123, 31, 37, {beard: o.beard});
   const a = o.accent;
   let g = ground, head = '';
   if (R === 'east') {
@@ -515,8 +550,8 @@ const INFO = {
   masfa: ['المسفع', 'غطاء رأس نسائي مطرّز يُلبس في المناسبات، وتتدلّى منه أحيانًا حليّ صغيرة.'],
   hama: ['الهامة', 'حلية ذهبية تُزيّن أعلى الجبين وتتدلّى منها سلاسل صغيرة، وتلبسها العروس والنساء في الأفراح.'],
   bangles: ['الغوايش', 'أساور ذهبية تُلبس بأعداد كبيرة في المعصمين، ويرتبط رنينها بالفرح والزينة.'],
-  necklace: ['القلادة', 'من أشهرها «المرتعشة» النجدية التي سُمّيت كذلك لاهتزاز قطعها المتدلية مع الحركة، و«الكردان» الذي يحيط بالعنق.'],
-  belt: ['الحزام الذهبي', 'حزام من الذهب أو الفضة تتدلّى منه حبّات صغيرة، يحدد الخصر فوق الثوب الشعبي.'],
+  necklace: ['القلادة', 'من أشهر القلائد الذهبية «المرتعشة» النجدية التي سُمّيت لاهتزاز قطعها المتدلية مع الحركة، و«كرسي جابر» بصفائحه الذهبية المتصلة حول العنق، و«المرية» بسلاسلها وقرصها الكبير في المنتصف.'],
+  belt: ['الحزام الذهبي', 'حزام من الذهب تتدلّى منه حبّات صغيرة، يحدد الخصر فوق الثوب الشعبي.'],
   janbiya: ['الجنبية', 'خنجر معقوف في غمد مزخرف يُثبَّت في منتصف حزام عريض، ومن رموز الزي الرجالي في جنوب المملكة.'],
   crown: ['إكليل الورد', 'طوق من الريحان والكادي والفل والبعيثران يزيّن رؤوس رجال تهامة وعسير وجازان، ولُقّبوا لذلك «رجال الزهور».'],
   southbelt: ['الحزام الجنوبي', 'حزام جلدي عريض مزخرف بمسامير فضية يُشدّ على الخصر وتُعلّق فيه الجنبية.'],
@@ -611,8 +646,8 @@ const GROUPS = {
     ['pick', 'head', 'الرأس', [['braids', 'شعر مضفور'], ['masfa', 'مسفع مطرّز'], ['flowers', 'إكليل ورد']]],
     ['pick', 'hama', 'الهامة الذهبية', [['yes', 'مع هامة'], ['no', 'بدون']]],
     ['pick', 'bangles', 'الغوايش', [['many', 'غوايش كثيرة'], ['few', 'غويشتين'], ['rope', 'غوايش مبرومة'], ['wide', 'معضد عريض'], ['none', 'بدون']]],
-    ['pick', 'necklace', 'القلادة', [['murtaisha', 'مرتعشة'], ['kardan', 'كردان'], ['long', 'سلسلة طويلة'], ['none', 'بدون']]],
-    ['pick', 'belt', 'الحزام', [['gold', 'حزام ذهبي'], ['silver', 'حزام فضي'], ['none', 'بدون']]],
+    ['pick', 'necklace', 'القلادة', [['murtaisha', 'مرتعشة'], ['kursi', 'كرسي جابر'], ['mariya', 'المرية'], ['none', 'بدون']]],
+    ['pick', 'belt', 'الحزام', [['gold', 'حزام ذهبي'], ['none', 'بدون']]],
     ['pick', 'rings', 'الخواتم', [['yes', 'مع خواتم'], ['no', 'بدون']]]
   ]
 };
